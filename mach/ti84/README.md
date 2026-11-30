@@ -43,7 +43,7 @@ What it established:
   and four bytes. The OS starts right after 80 7F's four bytes, so 16
   zero bytes (NOPs) lead to &4080.
 
-## Step 2: memory mode 1 (2026-11-29) -- passed in TilEm
+## Step 2: memory mode 1 (2026-11-29) -- passed, TilEm and the calculator
 
 The core's code tests whether a value is a ROM address with `cp #C0`
 in 22 places: characters, symbols, cells and then code, in that order.
@@ -73,7 +73,10 @@ The probe's `mode1`:
 4. Switches to &82/&83 and tests a byte there.
 5. Switches back.
 
-TilEm shows `MODE1 5A A5`. TI-OS writes 6 to port 4 (its timer
+TilEm and Mike's calculator both show `MODE1 5A A5`. Before the
+resend, the calculator asked "Garbage collect?" (the old app's pages
+were marked deleted): the send timed out (error 4) until Mike answered
+Yes. TI-OS writes 6 to port 4 (its timer
 speed); a read of port 4 gives the interrupt status instead.
 
 ## Tools
