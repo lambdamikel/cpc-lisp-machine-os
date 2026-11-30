@@ -1768,7 +1768,9 @@ Everything is in `~/git/lambdaspeak4` (README: *The USB console*,
   hw.lsp`: not in the release driver) 10 yes;
   `tools/card.py`'s `is_ours` takes headers 00 09, 01 00, 01 01 and
   01 02.
-  A new one: add the outgoing `roms/` images' byte sums to
+  A new one: `tools/release-checks.sh` runs every check above in the
+  emulators (the suites, the hardware tests, Pocket Lisp; ~40 minutes,
+  nothing else meanwhile); add the outgoing `roms/` images' byte sums to
   `tools/install-card.py`'s KNOWN_LISP (users without git need them to
   replace the old ROMs), refresh `roms/` from one
   tested build, bump the version (banner, ROM headers, document
