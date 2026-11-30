@@ -97,6 +97,24 @@ switches USB interrupts off while it runs (TI-OS leaves them on) and
 answers any that come. That version booted on Mike's TI-84 Plus
 (2026-11-29: "it boots!").
 
+**`(quit)` then reset it ("RAM cleared").** The check added to `(quit)`
+stopped with its black bar: TI-OS's RAM did not come back as it was.
+`ramtest.asm`, a one-page app of its own, read `80 81 87 87 87 87 87 87`
+on Mike's calculator. That means 48 KB: &80, &81 and one page more,
+which every number from &82 to &87 shows. (The first TI-84 Plus have
+128 KB; TilEm models those.) So TI-OS's 32 KB cannot be put aside
+whole. The loader keeps what TI-OS uses:
+- &8000 to (FPS): its system area and the user's variables;
+- (OPS) to &FFFF: the variable table and the stack.
+
+These go into the one spare page, with a header holding FPS, OPS and a
+sum. It allows 16 KB at most; with more, it says how much to archive
+and goes back untouched. `(quit)` copies it back and checks the sum.
+There is no `M:` with 48 KB. `TI84_RAM48=1` makes TilEm's &82-&87 show
+one page, as on Mike's (RAMTEST reads the same there). **On Mike's
+calculator `(quit)` came back to the home screen with nothing lost**
+(2026-11-29: "yes that worked").
+
 `MACH=ti84 tools/build.sh` makes `build/ti84/cpclisp.8xk`. It is a
 nine-page app of 136 KB:
 
@@ -213,7 +231,6 @@ doesn't answer the delete), so do it on the calculator.
 
 ## Next
 
-- Mike's calculator: the banner, a few lines, the keys, `(quit)`.
 - Files as TI-OS's AppVars, through TI-OS with its RAM put back for the
   call.
 - Sound through the link port, maybe.
