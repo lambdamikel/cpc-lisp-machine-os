@@ -52,6 +52,9 @@ start:
         call rampages
         bcall _NewLine
 
+        call mode1
+        bcall _NewLine
+
         ld hl,msgkey
         call puts
         bcall _GetKey
@@ -132,6 +135,80 @@ ramtest_src:
         ret
 ramtest_len equ $-ramtest_src
 
+; mode1: the CPC's layout by the 84+'s memory mode 1 (port 4 bit 0):
+; &4000 shows port 6's page with bit 0 clear, &8000 with bit 0 set,
+; &C000 port 7's page.  Calls a routine at &F000 on page 1 (flash at
+; &C000), then runs from RAM page &83 at &8000 with &82 at &4000 and
+; tests a byte there.  Prints "MODE1 5A A5" when all went well.
+mode1:
+        ld hl,msgm1
+        call puts
+        ld hl,m1_src
+        ld de,TRAMP
+        ld bc,m1_len
+        ldir
+        call TRAMP
+        ld a,(RT_FLASH)
+        call hexa
+        ld a," "
+        bcall _PutC
+        ld a,(RT_RAM)
+        jp hexa
+
+; Runs in RAM page &81 at TRAMP (bank B), interrupts off throughout.
+m1_src:
+        di
+        ld (RT_SP),sp
+        ld sp,TRAMP+766                 ; a stack in &81: bank C goes
+        in a,(6)
+        ld (RT_PAGE),a                  ; our page 0
+        ld a,#80
+        out (6),a                       ; mode 0: &4000 = RAM &80
+        ld a,7                          ; TI-OS writes 6 (its timer
+        out (4),a                       ; speed): mode 1, &8000 is &81
+        ld a,#83                        ; still. &C000 = RAM &83: copy
+        out (7),a                       ; this code there, at the same
+        ld hl,TRAMP                     ; place in the page
+        ld de,TRAMP+#4000
+        ld bc,m1_len
+        ldir
+        ld a,(RT_PAGE)
+        dec a
+        out (7),a                       ; &C000 = flash: our page 1
+        call #F000                      ; probe1's m1fn: A = &5A
+        ld (RT_FLASH),a
+        ld a,#82
+        out (6),a                       ; &4000 = &82, &8000 = &83: we
+        ld hl,#4000                     ; go on in the copy (no stack)
+        ld c,(hl)
+        ld (hl),#A5
+        ld b,(hl)
+        ld (hl),c
+        ld a,#80
+        out (6),a                       ; back in &81
+        ld a,b
+        ld (RT_RAM),a
+        ld a,#81
+        out (7),a                       ; &C000 = &81, so mode 0's
+        ld a,6                          ; bank B (port 7) is &81 too
+        out (4),a                       ; mode 0: &C000 = port 5's &80
+        ld a,(RT_PAGE)
+        out (6),a
+        ld sp,(RT_SP)
+        ei
+        ret
+m1_sp:    dw 0
+m1_page:  db 0
+m1_flash: db 0
+m1_ram:   db 0
+m1_len equ $-m1_src
+
+RT equ TRAMP-m1_src                     ; m1_src's labels, as it runs
+RT_SP    equ m1_sp+RT
+RT_PAGE  equ m1_page+RT
+RT_FLASH equ m1_flash+RT
+RT_RAM   equ m1_ram+RT
+
 ; Runs in RAM: call HL on the page below this one, come back.
 tramp_src:
         in a,(6)
@@ -145,10 +222,11 @@ tramp_src:
 .jp:    jp (hl)
 tramp_len equ $-tramp_src
 
-msg0:   db "CPC LISP PAGE 0",0
+msg0:   db "LISP P0",0
 msgp:   db " P=",0
-msgback: db "BACK ON 0",0
-msgram: db "RAM:",0
+msgback: db "BACK",0
+msgram: db "RAM",0
+msgm1:  db "MODE1 ",0
 msgkey: db "ANY KEY",0
 
         ds #8000-$,#FF

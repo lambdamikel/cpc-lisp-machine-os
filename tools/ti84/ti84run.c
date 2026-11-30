@@ -14,6 +14,7 @@
  *   shot FILE        the LCD as a PNG-ready PGM (96x64)
  *   text             the LCD to stdout as # and . (64 lines)
  *   regs             PC, SP and the ports' pages
+ *   hw               the emulated hardware's registers (TilEm's names)
  *
  * Build: tools/ti84/build-harness.sh (links ~/claude/ti84/build/libtilemcore.a).
  */
@@ -205,6 +206,15 @@ int main(int argc, char **argv)
 			printf("PC=%04X SP=%04X\n",
 			       (unsigned) calc->z80.r.pc.w.l,
 			       (unsigned) calc->z80.r.sp.w.l);
+		else if (!strcmp(cmd, "hw")) {
+			for (int i = 0; i < calc->hw.nhwregs; i++)
+				printf("%s=%X%s", calc->hw.hwregnames[i],
+				       (unsigned) calc->hwregs[i],
+				       i % 8 == 7 ? "\n" : " ");
+			printf("\nmempagemap %02X %02X %02X %02X\n",
+			       calc->mempagemap[0], calc->mempagemap[1],
+			       calc->mempagemap[2], calc->mempagemap[3]);
+		}
 		else {
 			fprintf(stderr, "ti84run: what is %s?\n", cmd);
 			return 2;

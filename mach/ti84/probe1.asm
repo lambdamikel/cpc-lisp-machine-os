@@ -33,6 +33,13 @@ hexa1:  push af
 .out:   bcall _PutC
         ret
 
-msg1:   db "PAGE 1 P=",0
+msg1:   db "P1 P=",0
 
-        ds #8000-$,#FF
+        ds #7000-$,#FF
+
+; At &F000 when port 7 maps this page at &C000 in memory mode 1
+; (probe.asm's mode1).
+        org #F000,#7000
+m1fn:   ld a,#5A
+        ret
+        ds #10000-$,#FF

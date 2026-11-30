@@ -43,6 +43,39 @@ What it established:
   and four bytes. The OS starts right after 80 7F's four bytes, so 16
   zero bytes (NOPs) lead to &4080.
 
+## Step 2: memory mode 1 (2026-11-29) -- passed in TilEm
+
+The core's code tests whether a value is a ROM address with `cp #C0`
+in 22 places: characters, symbols, cells and then code, in that order.
+Moving the core to &4000 would break that ordering. **The 84+'s memory
+mode 1** (port 4 bit 0) gives the CPC's layout instead:
+
+- &4000 shows port 6's page with bit 0 clear;
+- &8000 shows the same page with bit 0 set;
+- &C000 shows port 7's page, which may be flash.
+
+So the plan is RAM &82 at &4000, RAM &83 at &8000, and the images and
+machine pages taking turns at &C000. That is the PCW's design, and
+`src/` and `lib/` need no change.
+
+TI-OS's protection, while an app runs:
+- Flash pages &08-&27 may not execute (ports &22/&23). The app's own
+  pages lie outside that range.
+- RAM may execute where `(address & &7C00)` lies in &4000-&8000 (ports
+  &21, &25, &26). That means the odd RAM pages: &81, &83, &85, &87.
+  The resident part therefore goes in &83, at &8000.
+
+The probe's `mode1`:
+1. Moves the stack into RAM &81 at &8000-&BFFF, the bank that stays.
+2. Maps RAM &80 at &4000, switches to mode 1 and copies itself into
+   &83.
+3. Calls `m1fn` at &F000 on its flash page 1.
+4. Switches to &82/&83 and tests a byte there.
+5. Switches back.
+
+TilEm shows `MODE1 5A A5`. TI-OS writes 6 to port 4 (its timer
+speed); a read of port 4 gives the interrupt status instead.
+
 ## Tools
 
 | | |
