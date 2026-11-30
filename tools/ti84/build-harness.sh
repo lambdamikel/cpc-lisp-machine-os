@@ -11,6 +11,23 @@ SRC=$TI84/src/tilem-2.0
 LIB=$TI84/build
 cd "$(dirname "$0")/../.."
 [ -d "$SRC/emu" ] || { echo "no TilEm source in $SRC" >&2; exit 1; }
+# TilEm 2.0's 16-bit ADC and SBC put the overflow into bit 4 (H) instead
+# of bit 2 (P/V): "jp pe" after them never jumped, and CPC Lisp's
+# (+ 16383 1) wrapped to -16384 instead of going to a float. Fixed here.
+if grep -q '0x8000) >> 11)' "$SRC/emu/z80cmds.h"; then
+    sed -i 's/0x8000) >> 11)/0x8000) >> 13)/' "$SRC/emu/z80cmds.h"
+    rm -f "$LIB/libtilemcore.a"
+fi
+# It also keeps register pairs in 32 bits, and JP (HL), JP (IX/IY) and
+# LD SP,HL copied all of them: a carry left above bit 15 by an ADD made
+# the PC &FFFFC127 -- the page lookups for breakpoints went past their
+# table, the "RAM" there was no-execute, and the calculator reset (CPC
+# Lisp's compiler, whose VM dispatches by JP (HL)). Masked here.
+if grep -q 'PC = HL;' "$SRC/emu/z80main.h"; then
+    sed -i -e 's/PC = HL;/PC = HL \& 0xFFFF;/' -e 's/SP = HL;/SP = HL \& 0xFFFF;/' "$SRC/emu/z80main.h"
+    sed -i -e 's/PC = RegHL;/PC = RegHL \& 0xFFFF;/' -e 's/SP = RegHL;/SP = RegHL \& 0xFFFF;/' "$SRC/emu/z80ddfd.h"
+    rm -f "$LIB/libtilemcore.a"
+fi
 if [ ! -f "$LIB/libtilemcore.a" ]; then
     mkdir -p "$LIB"
     cat > "$SRC/config.h" <<'EOF'

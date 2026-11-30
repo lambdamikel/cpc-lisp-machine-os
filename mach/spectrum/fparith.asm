@@ -11,6 +11,7 @@
 UA          equ 0               ; the offsets
 UX          equ 5
 US          equ 6
+    PVARS                       ; (RAM on the TI-84 Plus: firmware.asm)
 fa:         defs 7,0            ; the operands unpacked
 fb:         defs 7,0
 fq:         defs 5,0            ; a quotient; a product's lower half
@@ -18,6 +19,7 @@ fr:         defs 5,0            ; a remainder
 f_e16:      dw 0                ; an exponent while it is worked out
 f_dst:      dw 0                ; the answer's place (the callers keep
                                 ;   their own in f_xp)
+    PCODE
 
 ;; f_unp: HL = a real, DE = a place -> it unpacked there. HL kept.
 f_unp:

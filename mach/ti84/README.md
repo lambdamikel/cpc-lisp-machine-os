@@ -79,6 +79,91 @@ were marked deleted): the send timed out (error 4) until Mike answered
 Yes. TI-OS writes 6 to port 4 (its timer
 speed); a read of port 4 gives the interrupt status instead.
 
+## Step 3: CPC Lisp runs (2026-11-29) -- in TilEm
+
+`MACH=ti84 tools/build.sh` makes `build/ti84/cpclisp.8xk`. It is a
+nine-page app of 136 KB:
+
+| page | what |
+|---|---|
+| first | the header, the loader (`loader.asm`), the resident part's image |
+| -1 to -6 | the core and the five library images, unchanged |
+| -7, -8 | machine pages A (`page.asm`) and B (`pageb.asm`) |
+
+The loader notes TI-OS's stack, IY and speed on TI-OS's own stack,
+copies the resident part into RAM page &83 and starts it. The resident
+part (`resident.asm`, at &B400) then:
+- builds the IM 2 table (&B900, every vector to &B8B8);
+- switches to mode 1 with &82/&83, 15 MHz and timer 1 at 512 Hz;
+- starts the core at &C006.
+
+The design is the PCW's (`mach/pcw`): the images and the machine pages
+take turns at &C000 (port 7), and the floats, the RAM disc, far arrays
+and the natives are its files (symlinks). The machine pages are flash, so
+their variables live in RAM: `PVARS`/`PCODE` (`firmware.asm`) declare
+them there with rasm's `nocode`. The shared files (`fparith.asm`,
+`fpfun.asm`, `fppcw.asm`, `rdisc.asm`) wrap their variables in those
+macros. They are empty on the PCW, the Spectrum and the MSX, whose builds
+came out byte for byte the same (BUILD_ID=77).
+
+What you get:
+- the banner and 3059 cells (the MSX has 2899);
+- a 24 by 10 screen (`font.inc`, `tools/ti84/mkfont.py`: 3x5 glyphs,
+  lowercase as small capitals);
+- graphics on the 96x64 pixels;
+- `M:`, the RAM disc, 64 KB in RAM pages &84-&87;
+- floats and the compiler;
+- `(quit)` back to TI-OS's home screen.
+
+Not yet: files (TI-OS's AppVars), sound (the link port could click).
+
+`tools/ti84/test.sh` runs the suite in TilEm (`ti84run --lisp`). 31 of
+31 pass; `test/skip.ti84` lists the file tests, and `sstream`, which hit
+a bug of the library's (below). The `.ti84.out` files differ from the
+CPC's where the TI-84 Plus rightly does:
+- the pretty printer breaks lines at 24 columns;
+- one colour (pens read back as 1), and no CPC-only functions;
+- 3059 cells (`gc`);
+- `M:`'s listing has one file a row.
+
+**Two bugs in TilEm 2.0**, patched by `tools/ti84/build-harness.sh`:
+- Its 16-bit ADC and SBC put the overflow into bit 4 (H), not P/V. So
+  `jp pe` never jumped, and `(+ 16383 1)` wrapped to -16384.
+- It keeps register pairs in 32 bits, and `JP (HL)`, `JP (IX)` and
+  `LD SP,HL` copied all 32. A carry left above bit 15 made the PC
+  &FFFFC127, and the calculator reset: the compiler's VM dispatches by
+  `JP (HL)`.
+
+**A bug in the library**, found here: `pprint` into a string stream
+garbles its text when it breaks a line. `pp_bodycount` calls `CORE
+sym_to_tokbuf`, which overwrites TOKBUF, where the stream collects its
+text. A CPC shows it with a long form. The fix is the library's, for
+every port.
+
+### The keys
+
+Like TI-OS: 2ND and ALPHA are pressed before the key they change.
+2ND ALPHA locks ALPHA, and ALPHA again unlocks it. ALPHA twice gives a
+small letter. **ON breaks** (the CPC's ESC).
+
+| | plain | ALPHA | 2ND |
+|---|---|---|---|
+| letters | | as printed above the keys | |
+| 0-9 | digits | `0` space | `1-9`: ! @ # $ % ^ & * ? `0`: ~ |
+| ( ) | ( ) | K L | { } |
+| , . | , . | J : | ` ; |
+| + - x / ^ | + - * / ^ | " W R M H | & ] [ \ \| |
+| (-) | ' (quote) | ? | " |
+| STO | " | X | ; |
+| X,T,0,n | space | | |
+| MATH, x^2, x^-1 | | A I D | = < > |
+| ENTER | return | | |
+| DEL | delete | | CLR |
+| CLEAR | CLR | | |
+| MODE | COPY (the function editor's done) | | ESC |
+| Y= | TAB | | |
+| arrows | the cursor | a line's ends (CPC CTRL) | the copy cursor (CPC SHIFT) |
+
 ## Tools
 
 | | |
@@ -86,7 +171,10 @@ speed); a read of port 4 gives the interrupt status instead.
 | `tools/ti84/mkapp.py` | pages to `.app` (flash image, for the emulator); with `--key` (or `$TI84_KEY`) signed, plus a `.8xk` for the calculator |
 | `tools/ti84/send.py` | sends a `.8xk` (or a variable) over USB through TiLP's libraries (Ubuntu's `tilp2` package) |
 | `tools/ti84/ti84run.c` | TilEm 2.0's emulation core, headless: `app`, `run`, `key`, `shot`, `text`, `regs` commands from a script |
-| `tools/ti84/build-harness.sh` | builds TilEm's core and `build/ti84/ti84run` |
+| `tools/ti84/build-harness.sh` | builds TilEm's core (patched: above) and `build/ti84/ti84run` |
+| `tools/ti84/ti84run --lisp` | types a file at CPC Lisp in TilEm and prints the transcript (the PCW harness's protocol: EDHOOK, the paste buffer, `t_out`) |
+| `tools/ti84/test.sh` | the suite (`test/NAME.ti84.out` where it differs) |
+| `tools/ti84/mkfont.py` | the 4 by 6 font |
 
 **Signing** follows RabbitSign (Benjamin Moody): a Rabin signature
 of the app's MD5 with key 0104, the key TI gave out for free apps. The
@@ -109,9 +197,7 @@ doesn't answer the delete), so do it on the calculator.
 
 ## Next
 
-- The core assumes it sits at &C000 (its `cp #C0` SUBR tests). Here
-  code runs at &4000, so that address becomes a build setting.
-- The RAM layout: the heap in RAM pages &82-&87 or in banks B and C,
-  with TI-OS's RAM put aside while Lisp runs.
-- A machine layer for text on the 96x64 screen, keys, TI-OS's floats
-  (BCD, as on the MSX) and files as AppVars.
+- Mike's calculator: the banner, a few lines, the keys, `(quit)`.
+- Files as TI-OS's AppVars, through TI-OS with its RAM put back for the
+  call.
+- Sound through the link port, maybe.

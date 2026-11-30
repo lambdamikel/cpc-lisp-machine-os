@@ -29,6 +29,7 @@ RD_DATA     equ 1024            ; where files start
 RD_NENT     equ 31
 RD_E        equ RDISK           ; 32 bytes of RAM: an entry, the header
 
+    PVARS                       ; (RAM on the TI-84 Plus: firmware.asm)
 rd_off:     db 0,0,0            ; the disc's offset for rd_xfer
 rx_dir:     db 0
 rx_ram:     dw 0
@@ -42,10 +43,13 @@ rd_t:       db 0,0,0            ; three bytes to work with
 rd_s:       db 0,0,0
 rd_len:     db 0,0,0
 rd_s0:      db 0,0,0            ; where the deleted file ended
+    PCODE
 rd_magic:   db "CPCLISP RAMDISC1"
+    PVARS                       ; (RAM on the TI-84 Plus: firmware.asm)
 rd_topcap:  db 0                ; the capacity, &xxyy00 (rd_pages)
 rd_midcap:  db 0
 rd_sized:   db 0                ; 1 once rd_pages has looked
+    PCODE
 
 ;; rd_pg: A = a block of the disc, from 0 -> A = &80 + the machine's block
 rd_pg:

@@ -76,3 +76,10 @@ WINDOW      equ #4000           ; where a block is seen for a moment (port
                                 ;   &F1: RS_P1 says what is there)
 RD_BLOCKS   equ 3               ; the RAM disc on an 8256: blocks 0, 2, 7;
                                 ;   an 8512's 16-31 too
+
+;; PVARS ... PCODE: a machine page's variables -- in the page here, which
+;; is RAM (the TI-84 Plus's pages are flash: its macros move them to RAM)
+macro PVARS
+mend
+macro PCODE
+mend

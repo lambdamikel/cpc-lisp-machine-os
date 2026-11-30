@@ -98,3 +98,10 @@ FA_CREATE_AL equ #0C            ;   made afresh,
 ;; answers: m_init looks before using them.
 ZX_DBGREG   equ #CF3B
 ZX_DBGDAT   equ #DF3B
+
+;; PVARS ... PCODE: a machine page's variables -- in the page here, which
+;; is RAM (the TI-84 Plus's pages are flash: its macros move them to RAM)
+macro PVARS
+mend
+macro PCODE
+mend

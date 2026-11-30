@@ -13,6 +13,7 @@
 ;; power, the logarithm of 0) is answered with no carry, as the CPC's
 ;; firmware answers it.
 
+    PVARS                       ; (RAM on the TI-84 Plus: firmware.asm)
 fp_t:       defs 5,0            ; a real to work on
 fp_a:       defs 5,0            ;   and another
 fp_b:       defs 5,0            ;   and another
@@ -25,6 +26,7 @@ f_sign:     db 0
 f_cs:       db 0
 f_xp:       dw 0
 f_yp:       dw 0
+    PCODE
 fp_pi:      db #A2,#DA,#0F,#49,#82
 fp_one:     db 0,0,0,0,#81
 fp_half:    db 0,0,0,0,#80

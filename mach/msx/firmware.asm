@@ -125,3 +125,10 @@ D_GENV      equ #6B             ; HL = a name, DE = a buffer, B = its size
 D_DOSVER    equ #6F             ; -> B = the kernel's major version
 E_EOF       equ #C7             ; DOS's "end of file"
 E_NOFIL     equ #D7             ; "file not found"
+
+;; PVARS ... PCODE: a machine page's variables -- in the page here, which
+;; is RAM (the TI-84 Plus's pages are flash: its macros move them to RAM)
+macro PVARS
+mend
+macro PCODE
+mend

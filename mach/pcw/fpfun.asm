@@ -19,6 +19,7 @@
 ;;   atan x  |x| > 1: pi/2 - atan(1/x); past tan(pi/12): pi/6 +
 ;;           atan((x sqrt 3 - 1)/(x + sqrt 3)); then z A(z^2), to z^17
 
+    PVARS                       ; (RAM on the TI-84 Plus: firmware.asm)
 fx_x:       defs 5,0            ; the argument, reduced
 fx_s:       defs 5,0            ; a series' sum
 fx_u:       defs 5,0            ; its variable
@@ -34,6 +35,7 @@ fx_sgn:     db 0
 fx_n:       dw 0
 fx_hl:      dw 0                ; the caller's real
 fx_tn:      dw 0                ;   (tan's)
+    PCODE
 
     include "fpconst.inc"
 
