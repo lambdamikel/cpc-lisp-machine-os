@@ -31,10 +31,12 @@ TiLP's libraries -- Ubuntu's `tilp2` package brings them).
 ## Building, installing and starting
 
     MACH=ti84 tools/build.sh            # build/ti84: the images, the
-                                        #   machine pages, cpclisp.8xk
+                                        #   machine pages, cpclisp.8xk, and
+                                        #   8xv/: the examples and HWTEST
+                                        #   as AppVars
     tools/ti84/send.py build/ti84/cpclisp.8xk      # onto the calculator
-    tools/ti84/mk8xv.py -o build/ti84/8xv examples/*.lsp
-    tools/ti84/send.py build/ti84/8xv/ELIZA.8xv    # a file (an AppVar)
+    tools/ti84/send.py build/ti84/8xv/*.8xv        # the files
+    tools/ti84/mk8xv.py -o DIR file.lsp...         # files of your own
     tools/ti84/test.sh                  # the regression tests, in TilEm
 
 The calculator must be on, at the home screen, while a file is sent.
