@@ -8,14 +8,18 @@
 ;; (as ports 5-7 name them). &0000-&3FFF is always flash page 0, TI-OS's.
 ;; In memory mode 1 (port 4 bit 0), which Lisp runs in:
 ;;   &4000 port 6's page with bit 0 clear, &8000 with bit 0 set -- RAM
-;;         &82 and &83, Lisp's;
+;;         &80 and &81, TI-OS's own, Lisp's while it runs (TI-OS's kept in
+;;         &82 and &84 meanwhile: the loader copies them there and back);
 ;;   &C000 port 7's page: one of the six images, a machine page while one
 ;;         of its routines runs, or a RAM page for a moment (RS_XFER).
 ;; In mode 0, TI-OS's: &4000 port 6, &8000 port 7, &C000 port 5 (RAM).
-;; Code may run from RAM only where (the address & &7C00) lies in &4000-
-;; &8000 (ports &21, &25, &26, as TI-OS sets them): the odd pages, so the
-;; resident part is in &83. Flash pages &08 up to below the lowest app may
-;; not run code either (ports &22, &23); an app's own pages may.
+;; Code may run from RAM only in page &81 (ports &25, &26, as TI-OS sets
+;; them: &4000-&7FFF of the RAM; a TI-84 Plus resets at once otherwise --
+;; Mike's did when the resident part ran in &83), so Lisp's RAM is &80 and
+;; &81 and the resident part is in &81. Flash pages &08 up to below the
+;; lowest app may not run code either (ports &22, &23); an app's own pages
+;; may. TI-OS keeps data of its own in &83 (its block copies, an LCD
+;; buffer): never touched.
 P_LINK      equ #00
 P_KEYS      equ #01             ; write a group mask (0 bits), read its keys
 P_INTMASK   equ #03             ; the interrupts on: bit 0 ON, 1 timer 1,
@@ -29,6 +33,17 @@ P_MAPC      equ #07             ; mode 1: the page at &C000
 P_LCDCMD    equ #10             ; the T6A04: commands, bit 7 read = busy
 P_LCDDAT    equ #11
 P_SPEED     equ #20             ; 0: 6 MHz, 1: 15 MHz
+;; USB (the 84+'s controller): TI-OS leaves its line events (the cable,
+;; VBUS) and protocol events interrupting, and our handler knows nothing of
+;; them -- one left unanswered interrupts again at once, for ever. Lisp
+;; switches them off while it runs (&57, &5B to 0, TI-OS's values kept for
+;; (quit)) and answers any that come all the same: reading &82, &84, &86
+;; answers protocol events, &56 the line events (KnightOS's and lwIP-84p's
+;; ways).
+P_USBINT    equ #55             ; read: what interrupted, 0 bits (bits 0-4)
+P_USBLINE   equ #56             ; read: the line events
+P_USBLMASK  equ #57             ; the line events that interrupt
+P_USBPIE    equ #5B             ; the protocol interrupts on (bit 0)
 
 PM_LISP     equ #01             ; port 4: mode 1, timer 1 at 512 Hz
 PM_TIOS     equ #06             ;   TI-OS's: mode 0, 108 Hz
@@ -36,12 +51,13 @@ INT_LISP    equ #0A             ; port 3: timer 1, no low power (ON is read
                                 ;   from port 4; TI-OS has #0B, ON too)
 TICKHZ      equ 512             ; our interrupts a second
 
-RAM_LO      equ #82             ; Lisp's RAM: at &4000 (and &83 at &8000)
-RAM_HI      equ #83
-RAM_TIOS0   equ #80             ; TI-OS's: at &C000 (port 5 = 0)
-RAM_TIOS1   equ #81             ;   and &8000
-RD_PAGE0    equ #84             ; the RAM disc's: &84-&87
-RD_BLOCKS   equ 4
+RAM_LO      equ #80             ; Lisp's RAM: at &4000 (and &81 at &8000);
+RAM_HI      equ #81             ;   TI-OS's in mode 0 (&81 at &8000, &80 at
+                                ;   &C000: port 5 = 0)
+SAVE_LO     equ #82             ; TI-OS's &80 while Lisp runs
+SAVE_HI     equ #84             ;   and its &81
+RD_PAGE0    equ #85             ; the RAM disc's: &85-&87, 48 KB
+RD_BLOCKS   equ 3
 WINDOW      equ #C000           ; where RS_XFER shows a RAM page
 
 ;; THE APP'S PAGES, from its first (page 0: the header, the loader, the

@@ -28,6 +28,16 @@ if grep -q 'PC = HL;' "$SRC/emu/z80main.h"; then
     sed -i -e 's/PC = RegHL;/PC = RegHL \& 0xFFFF;/' -e 's/SP = RegHL;/SP = RegHL \& 0xFFFF;/' "$SRC/emu/z80ddfd.h"
     rm -f "$LIB/libtilemcore.a"
 fi
+# And it folds RAM onto 32 KB for the execution check (&7C00), so every
+# odd page ran code as page &81 does -- Mike's TI-84 Plus reset at once
+# when CPC Lisp's first design ran its resident part in &83. Only &81 (as
+# TI-OS sets ports &25/&26) is let run code here: the mask covers the
+# 128 KB.
+if grep -q '0x7C00;' "$SRC/emu/x4/x4_init.c"; then
+    sed -i 's/NO_EXEC_RAM_MASK\] = 0x7C00;/NO_EXEC_RAM_MASK] = 0x1FC00;/' "$SRC/emu/x4/x4_init.c"
+    sed -i 's/(0x8000 << t) - 0x400;/(0x20000 << t) - 0x400;/' "$SRC/emu/x4/x4_io.c"
+    rm -f "$LIB/libtilemcore.a"
+fi
 if [ ! -f "$LIB/libtilemcore.a" ]; then
     mkdir -p "$LIB"
     cat > "$SRC/config.h" <<'EOF'

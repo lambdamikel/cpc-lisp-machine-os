@@ -1,10 +1,11 @@
 ;; CPC Lisp -- the memory map, on the TI-84 Plus.
 ;;
-;; In memory mode 1 Lisp's RAM is pages &82 at &4000 and &83 at &8000,
-;; always there; &C000 shows one of the six images, or a machine page
-;; while one of its routines runs (firmware.asm). &0000-&3FFF is TI-OS's
-;; flash page 0, never called. Code in RAM runs only in &83 (&8000-&BFFF):
-;; the resident part and the trampoline are there.
+;; In memory mode 1 Lisp's RAM is pages &80 at &4000 and &81 at &8000
+;; (TI-OS's, kept in &82 and &84 meanwhile), always there; &C000 shows one
+;; of the six images, or a machine page while one of its routines runs
+;; (firmware.asm). &0000-&3FFF is TI-OS's flash page 0, never called. Code
+;; in RAM runs only in &81 (&8000-&BFFF): the resident part and the
+;; trampoline are there.
 ;;
 ;;   &4000-&44FF  the low system area: mark stack, symbol hash table,
 ;;                LIBDEFS, FNBOUND

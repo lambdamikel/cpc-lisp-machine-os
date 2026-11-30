@@ -1,7 +1,7 @@
 ;; CPC Lisp -- the TI-84 Plus's machine routines: their numbers. They live
 ;; in the machine pages (page.asm, pageb.asm), flash pages seen at &C000
 ;; only while one runs -- in place of the image there, which the routine's
-;; return brings back; the resident part (resident.asm), in RAM page &83,
+;; return brings back; the resident part (resident.asm), in RAM page &81,
 ;; always seen, holds a jumpblock whose entry k does "call mfar : db 2k",
 ;; which maps the machine page, calls the kth routine of its table (MTAB: a
 ;; routine in page B has bit 14 clear) and maps back what was there.
@@ -38,6 +38,7 @@ RS_APP      equ RS_OSIY+2       ; the app's first page (the loader's)
 RS_SPEED    equ RS_APP+1        ; TI-OS's CPU speed (port &20)
 RS_EXIT     equ RS_SPEED+1      ; 2: the loader's way back to TI-OS (in the
                                 ;   app's first page, seen at &4000)
+RS_USB      equ RS_EXIT+2       ; 2: TI-OS's USB masks, ports &57, &5B
 JB          equ #B500           ; the jumpblock, four bytes an entry
 MTAB        equ #C100           ; machine page A's table, a word an entry
 P_INIT      equ #C000           ; page A: its start (rs_boot calls it),

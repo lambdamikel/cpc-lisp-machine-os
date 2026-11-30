@@ -2,7 +2,10 @@
 """send.py -- send a file to a TI-84 Plus on its USB port, through
 TiLP's libraries (Ubuntu's tilp2 package brings them).
 
-    send.py FILE.8xk      a Flash app (replaces one of the same name)
+    send.py FILE.8xk      a Flash app (replaces one of the same name: the
+                          calculator deletes the old one and tidies its flash
+                          first, longer than the link waits -- the send times
+                          out and is tried again, up to three times)
     send.py FILE.8xp/.8xv a variable
     send.py --probe       is the calculator there and awake?
 
@@ -10,6 +13,7 @@ The calculator must be on, at the home screen.
 """
 import ctypes as C
 import sys
+import time
 
 CABLE_USB, PORT_1, CALC_TI84P_USB = 5, 1, 13   # tilibs' enums
 
@@ -55,7 +59,17 @@ def main():
     if arg != '--probe':
         name = arg.encode()
         if arg.lower().endswith('.8xk'):
-            check(cal, 'sending ' + arg, cal.ticalcs_calc_send_app2(calc, name))
+            for tries in range(3):
+                err = cal.ticalcs_calc_send_app2(calc, name)
+                if err not in (4, 6) or tries == 2:
+                    break
+                sys.stderr.write('send: no answer (error %d): the calculator may be'
+                                 ' tidying its flash; again in 15 s\n' % err)
+                cal.ticalcs_cable_detach(calc)
+                time.sleep(15)
+                cal, calc, cable = connect()
+                check(cal, 'no calculator on USB', cal.ticalcs_cable_attach(calc, cable))
+            check(cal, 'sending ' + arg, err)
         else:
             check(cal, 'sending ' + arg, cal.ticalcs_calc_send_var2(calc, 0, name))
         print('send: %s sent' % arg)

@@ -1,7 +1,7 @@
 ;; CPC Lisp -- the TI-84 Plus's resident part: what must be seen whatever
-;; image or machine page is at &C000. In RAM page &83 at &8000 (the only
-;; half of Lisp's RAM where code may run), there for good; the loader
-;; (loader.asm, the app's first page) puts it there.
+;; image or machine page is at &C000. In RAM page &81 at &8000 (the only
+;; RAM page where code may run), there for good; the loader (loader.asm,
+;; the app's first page) puts it there.
 ;;
 ;;   SYS_BANK    C = a bank (0-5) -> C = the one before (AF, B lost)
 ;;   SYS_CURBANK -> A = the bank at &C000
@@ -66,6 +66,7 @@ IM2_JP      equ #B8B8           ;   each &B8: the vector's jump
     db 0                        ; RS_APP
     db 0                        ; RS_SPEED
     dw 0                        ; RS_EXIT
+    dw 0                        ; RS_USB
 mf_hl:      dw 0                ; mfar's, while it finds the routine
 mf_prev:    db 0
 mf_tgt:     dw 0
@@ -169,6 +170,10 @@ r_xfer:
 ;; the interrupt (above). IY and the alternate registers are not touched.
 r_int:
     push af
+    in a,(P_USBINT)
+    and #1F
+    cp #1F
+    call nz,r_usb               ; USB's: answered, switched off again
     in a,(P_INTST)
     and 2                       ; timer 1?
     jr z,.ack
@@ -222,11 +227,54 @@ r_int:
     ei
     ret
 
+;; r_usb: any USB event answered, USB's interrupts off. AF lost.
+r_usb:
+    in a,(#82)
+    in a,(#84)
+    in a,(#86)
+    in a,(P_USBLINE)
+    xor a
+    out (P_USBLMASK),a
+    out (P_USBPIE),a
+    ret
+
+;; rb_mark: A = a byte column (0-11) -> 8 pixels at the bottom of the
+;; screen, the start's progress (so a start that hangs on the calculator
+;; says how far it came). All but AF kept.
+rb_mark:
+    push bc
+    ld b,a
+    ld c,LCD_8BIT
+    call .cmd
+    ld c,LCD_XINC
+    call .cmd
+    ld c,LCD_ROW+63
+    call .cmd
+    ld a,b
+    add a,LCD_COL
+    ld c,a
+    call .cmd
+.w2:
+    in a,(P_LCDCMD)
+    rla
+    jr c,.w2
+    ld a,#FF
+    out (P_LCDDAT),a
+    pop bc
+    ret
+.cmd:
+    in a,(P_LCDCMD)
+    rla
+    jr c,.cmd
+    ld a,c
+    out (P_LCDCMD),a
+    ret
+
 ;; RS_QUIT: back to TI-OS. From mode 1 to mode 0 without losing the code
-;; under us: &C000 shows &83 too (the mirror), so mode 0's &8000 (port 7)
-;; is still this page; then TI-OS's &80 at &C000 (port 5) and the app's
-;; first page at &4000, whose code (RS_EXIT) puts &81 back at &8000 and
-;; the rest of TI-OS's state.
+;; under us: &C000 shows &81 too (the mirror), so mode 0's &8000 (port 7)
+;; is still this page; then &80 at &C000 (port 5) and the app's first page
+;; at &4000, whose code (RS_EXIT) copies TI-OS's RAM back and puts the
+;; rest of its state back.
 r_quit:
     di
     xor a
@@ -235,9 +283,9 @@ r_quit:
     ld (RS_P3),a
     out (P_MAPC),a
     ld a,PM_TIOS
-    out (P_INTST),a             ; mode 0: &4000 &82, &8000 &83, &C000 port 5
+    out (P_INTST),a             ; mode 0: &4000 &80, &8000 &81, &C000 port 5
     xor a
-    out (P_RAMC),a              ; &C000: TI-OS's &80 (its stack)
+    out (P_RAMC),a              ; &C000: &80
     ld a,(RS_APP)
     out (P_MAPA),a              ; &4000: the app's first page
     ld hl,(RS_EXIT)
@@ -247,12 +295,19 @@ res_end:
     print "resident part: ",res_end-RESIDENT," bytes, to ",{hex}res_end
 
 ;; RS_BOOT: from the loader, interrupts off, in mode 0 with this page at
-;; &8000 (port 7) and TI-OS's state noted (RS_OSSP...): the interrupt's
+;; &8000 (port 7), TI-OS's RAM put aside and its state noted (RS_OSSP...):
+;; the interrupt's
 ;; table, mode 1 with Lisp's RAM, 15 MHz, the machine pages set up, the
 ;; interrupt on, the core started.
 r_boot:
     di
     ld sp,HEAP_END
+    xor a
+    call rb_mark                ; 1: here
+    call r_usb                  ; USB's interrupts off (TI-OS's masks:
+                                ;   the loader noted them)
+    ld a,1
+    call rb_mark                ; 2: USB quiet
     ld hl,IM2_TAB
     ld (hl),IM2_JP >> 8
     ld de,IM2_TAB+1
@@ -266,14 +321,16 @@ r_boot:
     ld i,a
     im 2
     ld a,RAM_LO
-    out (P_MAPA),a              ; mode 0 still: &4000 = &82
+    out (P_MAPA),a              ; mode 0 still: &4000 = &80
     ld a,RAM_HI
     ld (RS_P3),a
-    out (P_MAPC),a              ; &8000 = &83, as it is
+    out (P_MAPC),a              ; &8000 = &81, as it is
     ld a,PM_LISP
-    out (P_INTST),a             ; mode 1: &82, &83, &C000 = port 7 (&83)
+    out (P_INTST),a             ; mode 1: &80, &81, &C000 = port 7 (&81)
     ld a,1
     out (P_SPEED),a             ; 15 MHz
+    ld a,2
+    call rb_mark                ; 3: mode 1, 15 MHz
     ld hl,0
     ld (RS_FRAMES),hl
     ld (RS_FRAMES+2),hl
@@ -288,11 +345,15 @@ r_boot:
     ld (RS_P3),a
     out (P_MAPC),a
     call P_INIT
+    ld a,3
+    call rb_mark                ; 4: page B ready
     ld a,(SEG_A)                ;   then page A
     ld (RS_P3),a
     out (P_MAPC),a
-    call P_INIT
+    call P_INIT                 ; (the screen cleared)
     di
+    ld a,4
+    call rb_mark                ; 5: page A ready, the core next
     ld a,(RS_SEGS)              ; bank 0: the core
     ld (RS_P3),a
     out (P_MAPC),a

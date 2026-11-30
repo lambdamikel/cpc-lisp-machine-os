@@ -236,10 +236,11 @@ static unsigned sym(const char *name)
 	exit(2);
 }
 
-/* Lisp's RAM: &4000-&7FFF is page &82, &8000-&BFFF &83 */
+/* Lisp's RAM: &4000-&7FFF is page &80, &8000-&BFFF &81 (TI-OS's own,
+   put aside in &82 and &84 while Lisp runs) */
 static byte *ram(unsigned addr)
 {
-	unsigned page = addr < 0x8000 ? 2 : 3;
+	unsigned page = addr < 0x8000 ? 0 : 1;
 	return calc->mem + calc->hw.romsize + page * 0x4000 + (addr & 0x3FFF);
 }
 
