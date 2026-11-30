@@ -4,6 +4,10 @@
 ;;;
 ;;;   (load "hwtest")  then  (hwtest)     each check says yes or NO
 ;;;
+;;; Run it first, as Lisp starts: on a 48 KB calculator string space is
+;;; some 4 KB, and after the classics and ELIZA what is left is too
+;;; little for lazy loading's file buffer ("out of string space").
+;;;
 ;;; Send it first: tools/ti84/mk8xv.py mach/ti84/hwtest.lsp makes
 ;;; HWTEST.8xv, tools/ti84/send.py (or TiLP) sends it. It writes nothing
 ;;; on the calculator's own files; on M: (128 KB) WORK.LSP, T.FAR, B.FAR

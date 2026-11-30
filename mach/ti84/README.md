@@ -1,11 +1,12 @@
 # CPC Lisp on the TI-84 Plus
 
 *Runs on Mike's TI-84 Plus (OS 2.55MP, 48 KB of RAM): the REPL, the
-demos, `(quit)` back to TI-OS with nothing lost. In TilEm, an emulated
-TI-84 Plus with 128 or 48 KB: the regression tests, 36 of 36 (20 as the
-CPC prints them, 16 with the TI's own expectations), and the hardware
-test, 8 yes (6 with 48 KB, which has no RAM disc) -- the pager, sound
-and files not yet on the calculator.* The same Lisp as on
+demos, the classics and ELIZA from AppVars, `(hwtest)` 6 yes (all a 48
+KB calculator has), `(quit)` back to TI-OS with nothing lost. In TilEm,
+an emulated TI-84 Plus with 128 or 48 KB: the regression tests, 36 of 36
+(20 as the CPC prints them, 16 with the TI's own expectations), and the
+hardware test, 8 yes (6 with 48 KB, which has no RAM disc). Sound has
+run in TilEm only.* The same Lisp as on
 the CPC -- the six images built from the same sources, the compiler
 included -- as **a Flash app**, CPCLISP, started from TI-OS's APPS menu.
 It is the fastest of the ports: a Z80 at 15 MHz, the Lisp at 3.75 times
@@ -181,11 +182,14 @@ LambdaSpeak card.
 
 ## A test of the real calculator
 
-`mach/ti84/hwtest.lsp`: `tools/ti84/mk8xv.py mach/ti84/hwtest.lsp`,
-send HWTEST.8xv, then `(load "hwtest")` and `(hwtest)`. Each check says
-yes or NO: cells, the compiler, an AppVar, lazy loading from it, the RAM
-disc and far arrays (128 KB only), floats, the LCD's pixels. TilEm: 8
-yes with 128 KB, 6 with 48.
+`mach/ti84/hwtest.lsp` (HWTEST.8xv in `build/ti84/8xv/`): send it,
+start Lisp, and **first of all** `(load "hwtest")` and `(hwtest)`. Each
+check says yes or NO: cells, the compiler, an AppVar, lazy loading from
+it, the RAM disc and far arrays (128 KB only), floats, the LCD's pixels.
+TilEm: 8 yes with 128 KB, 6 with 48; **Mike's calculator: 6 yes**
+(2026-11-29). Run after the classics and ELIZA, it said "out of string
+space" at lazy loading: a 48 KB calculator starts with some 4.4 KB of
+strings, ELIZA leaves 2.3, the test's lazy load needs more.
 
 ## In TilEm
 
@@ -254,4 +258,6 @@ Each step on Mike's calculator after TilEm:
    note.
 7. **Files**: AppVars, read from the kept RAM and from flash.
 
-Steps 5 (the pager), 6 and 7 have run in TilEm only so far.
+Then on Mike's calculator: the files, ELIZA, `(hwtest)` 6 yes -- after
+an "out of string space" when it came after ELIZA. Sound has run only
+in TilEm (no earphone adapter for the link port).

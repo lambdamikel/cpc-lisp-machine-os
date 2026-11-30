@@ -41,7 +41,7 @@ Flash app, started from TI-OS's APPS menu and back to its home screen
 with `(quit)`, nothing lost: 24 by 10 characters on its 96 by 64 pixels,
 graphics, one voice on the link port, TI-OS's AppVars as files. A Z80 at
 15 MHz makes it the fastest of the ports, the Lisp at 3.75 times the CPC
-464. It runs on a real TI-84 Plus ([*On the TI-84
+464. It runs on a real TI-84 Plus -- the hardware test passes there ([*On the TI-84
 Plus*](#on-the-ti-84-plus), below).
 
     CPC Lisp 1.2.1
@@ -658,12 +658,12 @@ Floats: our own (the PCW's). [`mach/ti84/README.md`](mach/ti84/README.md)
 has the key chart and the rest.
 
 **It runs on Mike's TI-84 Plus** (OS 2.55MP, 48 KB): the REPL, the
-demos, `(quit)` with nothing lost (Mike: "wow, it's fast compared to the
-other platforms!!"). **In TilEm** (`tools/ti84/ti84run`, TilEm 2.0's core
+demos, the classics and ELIZA from AppVars, `(hwtest)` 6 yes, `(quit)`
+with nothing lost (Mike: "wow, it's fast compared to the other
+platforms!!"). **In TilEm** (`tools/ti84/ti84run`, TilEm 2.0's core
 headless, four of its bugs patched; it needs a TI-84 Plus ROM, which is
 TI's and not here) the regression tests pass, 36 of 36, and `(hwtest)`
-says 8 yes (6 with 48 KB); the pager, sound and files have run there
-only, so far.
+says 8 yes (6 with 48 KB). Sound has run in TilEm only so far.
 
 ## On a TRS-80
 

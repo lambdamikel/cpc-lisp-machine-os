@@ -1156,8 +1156,13 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   retry), sent by `tools/ti84/send.py` (TiLP's libraries by ctypes).
   Memory mode 1 gives the CPC's layout: the images at &C000, `src/` and
   `lib/` unchanged. **Passed on Mike's calculator**: the REPL, the demos,
-  `(quit)` with TI-OS's RAM intact ("yes that worked"); the pager,
-  sound and files only in TilEm so far. Lessons:
+  `(quit)` with TI-OS's RAM intact ("yes that worked"), the classics and
+  ELIZA from archived AppVars, `(hwtest)` 6 yes (2026-11-29, build with
+  2ND QUIT); sound only in TilEm (he has no adapter for the link port).
+  **Run `(hwtest)` first**: after ELIZA a 48 KB calculator's string
+  space (4.4 KB at start, 2.3 after ELIZA) is too little for its lazy
+  load -- "out of string space", and on the calculator a seeming hang;
+  TilEm showed the same once the session was replayed. Lessons:
   * **Only RAM page &81 may run code** on the real calculator (TilEm let
     every odd page: "RAM cleared" at once). Lisp's RAM is TI-OS's own
     &80 (&4000) and &81 (&8000), the resident part at &B400.
