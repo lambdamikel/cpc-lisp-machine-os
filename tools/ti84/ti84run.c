@@ -16,8 +16,15 @@
  *   regs             PC, SP and the ports' pages
  *   hw               the emulated hardware's registers (TilEm's names)
  *   poke PAGE OFF V  a byte of RAM page PAGE (0-7; hex), at OFF (hex)
+ *   peek ADDR LEN    TI-OS's RAM as TI-OS sees it (mode 0: &8000-&BFFF is
+ *                    page &81, &C000-&FFFF &80), in hex
+ *   flash PAGE OFF LEN  a flash page's bytes (PAGE, OFF hex), in hex
+ *   send FILE        a variable (.8xv, .8xp: TI-83 Plus family files) sent
+ *                    to TI-OS by the link port, as TiLP sends one: the
+ *                    "silent" protocol (RTS, ACK, CTS, ACK, DATA, ACK, EOT,
+ *                    ACK); TI-OS must be at its home screen
  *
- *   ti84run --lisp BUILD [-t SECS] [-S SHOT.pgm] [-v] FILE.lsp
+ *   ti84run --lisp BUILD [-t SECS] [-S SHOT.pgm] [-v] [-f VAR.8xv]... FILE.lsp
  *
  * types FILE.lsp at CPC Lisp, as tools/pcw/pcw.py does on the PCW, and
  * prints the transcript: BUILD's cpclisp.app installed (its resident
@@ -30,6 +37,7 @@
  * the line before them was typed: !type N text, !esc N, !press K N,
  * !shot N file (a .pgm). After the last line the next prompt ends it;
  * (quit) ends it too (RS_QUITF). -t: the limit in calculator seconds.
+ * -f: a variable sent to TI-OS before the app starts (send, below).
  *
  * Build: tools/ti84/build-harness.sh (links ~/claude/ti84/build/libtilemcore.a).
  */
@@ -126,6 +134,116 @@ static void run_ms(int ms)
 		tilem_z80_run_time(calc, step * 1000, NULL);
 		ms -= step;
 	}
+}
+
+/* ---------------------------------------------------------------- link */
+
+/* TilEm's gray link emulation: a byte given to the calculator's link
+   port, or taken from it, the CPU run meanwhile (TilEm GUI's emucore.c) */
+static int lk_ready(int us)
+{
+	calc->linkport.linkemu = TILEM_LINK_EMULATOR_GRAY;
+	for (; us > 0; us -= 100) {
+		if (tilem_linkport_graylink_ready(calc))
+			return 0;
+		tilem_z80_run_time(calc, 100, NULL);
+	}
+	return -1;
+}
+
+static int lk_put(int b)
+{
+	if (lk_ready(3000000) || tilem_linkport_graylink_send_byte(calc, b))
+		return -1;
+	return lk_ready(3000000);
+}
+
+static int lk_get(void)
+{
+	calc->linkport.linkemu = TILEM_LINK_EMULATOR_GRAY;
+	for (int us = 5000000; us > 0; us -= 100) {
+		int v = tilem_linkport_graylink_get_byte(calc);
+		if (v >= 0)
+			return v;
+		tilem_z80_run_time(calc, 100, NULL);
+	}
+	return -1;
+}
+
+/* a packet: machine 23 (a PC to a TI-83 Plus), a command, its data */
+static int lk_send_packet(int cmd, const byte *data, int n)
+{
+	int sum = 0;
+	if (lk_put(0x23) || lk_put(cmd) || lk_put(n & 0xFF) || lk_put(n >> 8))
+		return -1;
+	if (!data)
+		return 0;
+	for (int i = 0; i < n; i++) {
+		sum += data[i];
+		if (lk_put(data[i]))
+			return -1;
+	}
+	return lk_put(sum & 0xFF) || lk_put((sum >> 8) & 0xFF);
+}
+
+/* the calculator's answer: its command (ACK 56, CTS 09, SKIP 36...) */
+static int lk_get_packet(void)
+{
+	int m = lk_get(), cmd = lk_get(), lo = lk_get(), hi = lk_get();
+	if (m < 0 || cmd < 0 || lo < 0 || hi < 0)
+		return -1;
+	int n = lo | hi << 8;
+	if (cmd == 0x36 || cmd == 0x06 || cmd == 0x15 || cmd == 0xC9)
+		for (int i = 0; i < n + 2; i++)
+			if (lk_get() < 0)
+				return -1;
+	return cmd;
+}
+
+/* send FILE: its first variable, by the silent protocol */
+static void send_var(const char *file)
+{
+	static byte buf[70000];
+	FILE *f = fopen(file, "rb");
+	if (!f) { perror(file); exit(2); }
+	size_t n = fread(buf, 1, sizeof buf, f);
+	fclose(f);
+	if (n < 74 || memcmp(buf, "**TI83F*", 8)) {
+		fprintf(stderr, "ti84run: %s: not a TI-83 Plus file\n", file);
+		exit(2);
+	}
+	byte *e = buf + 55;                 /* the data section's entry */
+	int hl = e[0] | e[1] << 8;          /* 0D (or 0B: no version, flag) */
+	int vl = e[2] | e[3] << 8;
+	byte rts[13];
+	rts[0] = vl & 0xFF;
+	rts[1] = vl >> 8;
+	memcpy(rts + 2, e + 4, 9);          /* type, name */
+	rts[11] = hl >= 13 ? e[13] : 0;     /* version */
+	rts[12] = hl >= 13 ? e[14] : 0;     /* flag: &80 archived */
+	byte *data = e + 2 + hl + 2;
+	int r1, r2, r3, r4;
+	if (lk_send_packet(0xC9, rts, 13) < 0
+	    || (r1 = lk_get_packet()) != 0x56
+	    || (r2 = lk_get_packet()) != 0x09) {
+		fprintf(stderr, "ti84run: %s: the calculator did not take it"
+			" (full?)\n", file);
+		calc->linkport.linkemu = TILEM_LINK_EMULATOR_NONE;
+		run_ms(500);
+		return;
+	}
+	r3 = r4 = -2;
+	if (lk_send_packet(0x56, NULL, 0) || lk_send_packet(0x15, data, vl)
+	    || (r3 = lk_get_packet()) != 0x56
+	    || lk_send_packet(0x92, NULL, 0)) {
+		fprintf(stderr, "ti84run: %s: the transfer failed (%X %X %X %X)\n",
+			file, r1, r2, r3, r4);
+		exit(2);
+	}
+	r4 = lk_get_packet();               /* (TI-OS answers EOT, or not) */
+	calc->linkport.linkemu = TILEM_LINK_EMULATOR_NONE;
+	run_ms(500);
+	fprintf(stderr, "ti84run: %s sent (%d bytes)\n", file, vl);
 }
 
 static int key_code(const char *name)
@@ -322,6 +440,9 @@ static int cpckey(int k)
 	return -1;
 }
 
+static const char *sendfiles[64];
+static int nsend;
+
 static int lisp(const char *build, const char *file, double secs,
 		const char *shotfile)
 {
@@ -362,6 +483,10 @@ static int lisp(const char *build, const char *file, double secs,
 	run_ms(3000);
 	tilem_keypad_press_key(calc, TILEM_KEY_ON); run_ms(60);
 	tilem_keypad_release_key(calc, TILEM_KEY_ON); run_ms(1500);
+	tilem_keypad_press_key(calc, TILEM_KEY_CLEAR); run_ms(60);
+	tilem_keypad_release_key(calc, TILEM_KEY_CLEAR); run_ms(300);
+	for (int k = 0; k < nsend; k++)
+		send_var(sendfiles[k]);
 	tilem_keypad_press_key(calc, TILEM_KEY_CLEAR); run_ms(60);
 	tilem_keypad_release_key(calc, TILEM_KEY_CLEAR); run_ms(300);
 	tilem_keypad_press_key(calc, TILEM_KEY_MATRIX); run_ms(60);
@@ -509,6 +634,8 @@ int main(int argc, char **argv)
 				shotfile = argv[++k];
 			else if (!strcmp(argv[k], "-v"))
 				quiet = 0;
+			else if (!strcmp(argv[k], "-f") && k + 1 < argc && nsend < 64)
+				sendfiles[nsend++] = argv[++k];
 			else if (!build)
 				build = argv[k];
 			else
@@ -576,6 +703,28 @@ int main(int argc, char **argv)
 			printf("PC=%04X SP=%04X\n",
 			       (unsigned) calc->z80.r.pc.w.l,
 			       (unsigned) calc->z80.r.sp.w.l);
+		else if (!strcmp(cmd, "send"))
+			send_var(arg);
+		else if (!strcmp(cmd, "peek") || !strcmp(cmd, "flash")) {
+			unsigned a, b, n = 0, base;
+			if (!strcmp(cmd, "peek")) {
+				sscanf(line, "%*s %x %x", &a, &n);
+				printf("%04X:", a);
+				for (unsigned i = 0; i < n; i++) {
+					unsigned x = (a + i) & 0xFFFF;
+					base = calc->hw.romsize + (x < 0xC000 ? 0x4000 : 0)
+						+ (x & 0x3FFF);
+					printf(" %02X", calc->mem[base]);
+				}
+			}
+			else {
+				sscanf(line, "%*s %x %x %x", &a, &b, &n);
+				printf("%02X:%04X:", a, b);
+				for (unsigned i = 0; i < n; i++)
+					printf(" %02X", calc->mem[a * 0x4000 + ((b + i) & 0x3FFF)]);
+			}
+			printf("\n");
+		}
 		else if (!strcmp(cmd, "poke")) {
 			unsigned pg, off, v;
 			if (sscanf(line, "%*s %x %x %x", &pg, &off, &v) == 3)

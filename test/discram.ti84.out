@@ -123,7 +123,9 @@ Error: undefined function SQ
 LISP> (delete-file "disc")
 Error: no such file: "disc"
 LISP> (dir)
-No files yet: M: only
+TISAMPLE *6530
+XYINPUT  *419
+2 files (* archived)
 NIL
 LISP> (with-open-file (s "m:st" :direction :output) (print '(on the ram disc) s) (format s "~R~%" 42))
 NIL

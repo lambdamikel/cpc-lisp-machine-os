@@ -10,7 +10,8 @@
 # -u writes the transcripts as the new expectations (as NAME.ti84.out where
 # they differ from NAME.out) -- read them before committing. Each test gets
 # a disc of its own (LISP.IMG and nothing else, or the example programs too
-# -- not yet: the classics need files). test/skip.ti84 lists the tests left
+# -- the example programs as AppVars for classic*: mk8xv.py, ti84run -f).
+# test/skip.ti84 lists the tests left
 # out (the CPC's own hardware); N run at once (4). Build elsewhere
 # meanwhile with OUT=build/ti84-dev and run with TI84_BUILD=...: the images
 # are read as each test starts.
@@ -36,10 +37,22 @@ if [ -z "$TI84_BUILD" ]; then
 fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# the example programs as AppVars (archived), for the classic* tests:
+# sent to TI-OS before each starts, as TiLP would send them -- the classics
+# (the dump's archive, Mike's calculator's, has room for some 24 KB: APFEL
+# and TORUS, which no classic loads, stay out)
+mkdir -p "$tmp/8xv"
+python3 tools/ti84/mk8xv.py -o "$tmp/8xv" $(ls examples/*.lsp | grep -v -e apfel -e torus) > /dev/null
 run_one() {
     local n=$1
+    local files=()
+    if [[ $n == classic* ]]; then
+        for f in "$tmp"/8xv/*.8xv; do
+            files+=(-f "$f")
+        done
+    fi
     build/ti84/ti84run --lisp "${TI84_BUILD:-build/ti84}" -t "${TIMEOUT:-300}" \
-        "test/$n.lsp" 2>"$tmp/$n.err" > "$tmp/$n.raw"
+        "${files[@]}" "test/$n.lsp" 2>"$tmp/$n.err" > "$tmp/$n.raw"
     # from the first prompt on, as the CPC harness's transcripts are
     python3 -c '
 import sys
