@@ -4,6 +4,9 @@
 
 (defun demo ()
   (format t "~%CPC Lisp demos:~%~%")
+  ;; an entry with a feature is shown only where *features* has it, with
+  ;; (not f) only where it has not; on the TI-84 Plus's 24 columns the
+  ;; names only (the pager stops at a screenful)
   (dolist (d '(("(shapes)" "discs and boxes in colours")
                ("(rose)" "a rose curve, in floats")
                ("(spiral)" "a square spiral")
@@ -15,7 +18,7 @@
                ("(koch 4)" "a Koch snowflake, turtle")
                ("(tree)" "a tree, by turtle")
                ("(tune)" "Ode to Joy")
-               ("(midi-tune)" "a minuet, out of MIDI OUT")
+               ("(midi-tune)" "a minuet, out of MIDI OUT" (not :ti84))
                ("(talk)" "speech: LambdaSpeak" :cpc)
                ("(talk)" "speech: Talker/80" :trs-80)
                ("(sing)" "singing: LambdaSpeak" :cpc)
@@ -25,12 +28,15 @@
                ("(queens 6)" "n queens on a board")
                ("(primes 100)" "a sieve")
                ("(fact 20)" "20!, as a float")))
-    (when (or (null (cddr d)) (member (caddr d) *features*))
-      (format t "~13A~A~%" (car d) (cadr d))
-      ;; a Model I/III's screen has 16 rows: a pause half way
-      (when (and (equal (car d) "(tree)") (member :trs-80 *features*)
-                 (not (member :model-4 *features*)))
-        (format t "-- a key for more --") (wait-key) (format t "~%"))))
+    (let ((f (caddr d)))
+      (when (if (consp f) (not (member (cadr f) *features*))
+                (or (null f) (member f *features*)))
+        (if (member :ti84 *features*) (format t "~A~%" (car d))
+            (format t "~13A~A~%" (car d) (cadr d)))
+        ;; a Model I/III's screen has 16 rows: a pause half way
+        (when (and (equal (car d) "(tree)") (member :trs-80 *features*)
+                   (not (member :model-4 *features*)))
+          (format t "-- a key for more --") (wait-key) (format t "~%")))))
   (format t "~%A key ends a picture.~%(ed 'rose) shows how one is written.~%")
   t)
 

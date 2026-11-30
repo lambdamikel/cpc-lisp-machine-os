@@ -412,8 +412,20 @@ pp_prefixes:
     dw 0
 
 ;; pp_bodycount: HL = the first element of a form -> A = how many of its
-;; arguments stay on the first line, or 255 if it is not a form with a body
+;; arguments stay on the first line, or 255 if it is not a form with a body.
+;; Printing into TOKBUF (a string stream, format nil), the name cannot be
+;; looked at: sym_to_tokbuf would write it over the text so far (pprint
+;; into a string that broke a line gave "LISTNUN F (X)..."). The form is
+;; then laid out as a list.
 pp_bodycount:
+    ld a,(V_OUTMODE)
+    dec a
+    jr nz,.name
+    ld a,(V_OUTPTR+1)
+    cp TOKBUF >> 8
+    ld a,255
+    ret z
+.name:
     push hl
     CORE is_symbol
     pop hl

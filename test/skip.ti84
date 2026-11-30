@@ -12,7 +12,3 @@ disccomp
 disclazy
 discstream
 discstruct
-# pprint into a string stream garbles its text when a line breaks (lib/pp.asm
-# pp_bodycount's sym_to_tokbuf writes TOKBUF, the stream's buffer): the CPC
-# too, with a long form; 24 columns make sstream's short one break
-sstream

@@ -2,20 +2,19 @@ LISP> (demo)
 
 CPC Lisp demos:
 
-(shapes)     discs and boxes in colours
-(rose)       a rose curve, in floats
-(spiral)     a square spiral
-(moire)      lines drawn with XOR
-(bounce)     a ball: a key stops it
-(sierpinski) the chaos game
-(koch 4)     a Koch snowflake, turtle
-(tree)       a tree, by turtle
-(tune)       Ode to Joy
-(midi-tune)  a minuet, out of MIDI OUT
-(hanoi 4)    the towers of Hanoi
-(queens 6)   n queens on a board
-(primes 100) a sieve
-(fact 20)    20!, as a float
+(shapes)
+(rose)
+(spiral)
+(moire)
+(bounce)
+(sierpinski)
+(koch 4)
+(tree)
+(tune)
+(hanoi 4)
+(queens 6)
+(primes 100)
+(fact 20)
 
 A key ends a picture.
 (ed 'rose) shows how one is written.
