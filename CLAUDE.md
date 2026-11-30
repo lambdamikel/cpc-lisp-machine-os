@@ -1,6 +1,6 @@
-# CPC Lisp 1.2.1 — working notes for Claude
+# CPC Lisp 1.3 — working notes for Claude
 
-*A Lisp machine for the Amstrad CPC.* Version 1.2.1 since 2026-11-25 (the PCW's AY without the beeper), 1.2 from 2026-11-23 (the MSX, the Amstrad PCW), 1.1 from 2026-11-21 (the ZX Spectrum, the demo menu fit for 40 columns), 1.0 from 2026-11-20 (FutureOS itself, cd everywhere, #S), 0.99 from 2026-11-18 (FutureOS, string space, the classics), 0.98 from 2026-11-15 (fixes from the real machines), 0.97 from 2026-11-13 (the Model 4), 0.96 from 2026-11-12 (evening), 0.95 from 2026-11-12, 0.9 from 2026-11-07 (the
+*A Lisp machine for the Amstrad CPC.* Version 1.3 since 2026-11-29 (the TI-84 Plus), 1.2.1 from 2026-11-25 (the PCW's AY without the beeper), 1.2 from 2026-11-23 (the MSX, the Amstrad PCW), 1.1 from 2026-11-21 (the ZX Spectrum, the demo menu fit for 40 columns), 1.0 from 2026-11-20 (FutureOS itself, cd everywhere, #S), 0.99 from 2026-11-18 (FutureOS, string space, the classics), 0.98 from 2026-11-15 (fixes from the real machines), 0.97 from 2026-11-13 (the Model 4), 0.96 from 2026-11-12 (evening), 0.95 from 2026-11-12, 0.9 from 2026-11-07 (the
 banner, the ROM headers' version bytes and the documents' titles say so).
 
 A Lisp machine for the Amstrad CPC: **six ROMs** -- an auto-boot core and
@@ -1798,8 +1798,18 @@ Everything is in `~/git/lambdaspeak4` (README: *The USB console*,
   named 1.2.1 (the ROM headers' modification byte: `db 1,2,1`), the
   same results as 1.2's, and the MSX's hwtest (`tools/msx/msx.py -t 240
   hw.lsp`: not in the release driver) 10 yes;
-  `tools/card.py`'s `is_ours` takes headers 00 09, 01 00, 01 01 and
-  01 02.
+  `v1.3` (2026-11-29: the TI-84 Plus -- Mike: "yes, make 1.3") = every
+  build 1300, 1.2.1's 31 files named 1.3 and `cpc-lisp-1.3-ti84.zip`
+  (`discs/ti84/`: the app and the AppVars, with LICENSE); in the
+  emulators, by `tools/release-checks.sh` (BUILD_ID=1300): the 464's suite 44 ok, the 6128's file tests 44, the 512K 44, the
+  plain 6128 42, the Spectrum 43 (with the real esxDOS: `(hwtest)` 10
+  yes, `(hwtest2)` 2 yes), the MSX 43 and `(hwtest)` 10 yes, the PCW 43
+  and `(hwtest)` 10 yes on an 8256 and an 8512, the Model 4 37, the TI-84
+  Plus 43 and `(hwtest)` 9 yes (7 as a 48 KB calculator); on FutureOS on
+  a 464 and a 6128, natively and as the firmware island, `(hwtest)` 7 yes;
+  the Model I's `(hwtest)` 8 yes; Pocket Lisp 37.
+  `tools/card.py`'s `is_ours` takes headers 00 09, 01 00, 01 01, 01 02
+  and 01 03.
   A new one: `tools/release-checks.sh` runs every check above in the
   emulators (the suites, the hardware tests, Pocket Lisp; ~40 minutes,
   nothing else meanwhile); add the outgoing `roms/` images' byte sums to

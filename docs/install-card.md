@@ -1,6 +1,6 @@
 # Installing CPC Lisp on a LambdaSpeak 4
 
-*CPC Lisp 1.2.1 -- the card installer*
+*CPC Lisp 1.3 -- the card installer*
 
 The [LambdaSpeak 4](https://github.com/lambdamikel/lambdaspeak4) (also
 called LambdaSpeak AI) serves eight ROMs to the CPC from its flash, and
@@ -55,7 +55,7 @@ CPC is on. The card can stay in the CPC: its USB lead powers it.
 3. Read the plan and answer `y`. A card with only LS AI and Parados on it
    looks like this:
 
-       CPC Lisp 1.2.1 -> the LambdaSpeak card on /dev/ttyACM0 (serial ...)
+       CPC Lisp 1.3 -> the LambdaSpeak card on /dev/ttyACM0 (serial ...)
 
        ROM slots:
          slot 0: silent  empty -> LISPLIB2.ROM as ROM 5
@@ -68,9 +68,9 @@ CPC is on. The card can stay in the CPC: its USB lead powers it.
          slot 7: silent  empty -> LISPLIB3.ROM as ROM 6
 
        Flash discs:
-          2: CPC Lisp 1.2.1 ROM test (HWTEST, APFEL) -- in a free slot
-          3: CPC Lisp 1.2.1 demos: (load "apfel") -- in a free slot
-          4: CPC Lisp 1.2.1 classics (load "classics") -- in a free slot
+          2: CPC Lisp 1.3 ROM test (HWTEST, APFEL) -- in a free slot
+          3: CPC Lisp 1.3 demos: (load "apfel") -- in a free slot
+          4: CPC Lisp 1.3 classics (load "classics") -- in a free slot
          the drive: flash disc 4
 
    It takes a few minutes: about ten seconds per ROM, and up to a minute

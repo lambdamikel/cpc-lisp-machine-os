@@ -1,4 +1,4 @@
-# CPC Lisp 1.2.1 -- the machine layer
+# CPC Lisp 1.3 -- the machine layer
 
 *A Lisp machine for the Amstrad CPC*
 

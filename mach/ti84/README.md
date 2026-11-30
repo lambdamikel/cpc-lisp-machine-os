@@ -14,7 +14,7 @@ included -- as **a Flash app**, CPCLISP, started from TI-OS's APPS menu.
 It is the fastest of the ports: a Z80 at 15 MHz, the Lisp at 3.75 times
 the CPC 464 (`docs/benchmarks.md`).
 
-    CPC Lisp 1.2.1
+    CPC Lisp 1.3
     Lisp for the TI-84 Plus
     library ROMs 1 2 3 4
     3059 cells free
@@ -32,6 +32,9 @@ A link cable (the USB one: TiLP, or `tools/ti84/send.py`, which uses
 TiLP's libraries -- Ubuntu's `tilp2` package brings them).
 
 ## Building, installing and starting
+
+Ready made: [`discs/ti84/`](../../discs/ti84/), or `cpc-lisp-1.3-ti84.zip`
+with the release -- the app and the AppVars. Or build them:
 
     MACH=ti84 tools/build.sh            # build/ti84: the images, the
                                         #   machine pages, cpclisp.8xk, and

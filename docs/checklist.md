@@ -1,4 +1,4 @@
-# CPC Lisp 1.2.1 -- what is done, what is to come
+# CPC Lisp 1.3 -- what is done, what is to come
 
 *A Lisp machine for the Amstrad CPC*
 
@@ -609,3 +609,26 @@ compiled code (`docs/design.md` describes both)
           FDC's polled transfers, the keyboard tables (from MAME's UK
           layout), the beeper, `(quit)`'s reboot; the 8512's drive B
           (ZEsarUX has one drive)
+18. [x] **The TI-84 Plus** (`mach/ti84/`, branch `ti84`, 2026-11-29;
+        released in 1.3; its README has the user's side). Mike's TI-84
+        Plus: OS 2.55MP, 48 KB of RAM.
+    - [x] The emulator: TilEm 2.0's core, headless (`tools/ti84/ti84run`,
+          `test.sh`), with four of its bugs patched and a 48 KB model;
+          it needs a dump of a TI-84 Plus (Mike's: TI's, never here)
+    - [x] A signed nine-page Flash app (key 0104, `tools/ti84/mkapp.py`):
+          memory mode 1 gives the CPC's layout, the images at &C000;
+          Lisp's RAM is TI-OS's &80 and &81 (only &81 runs code), what
+          TI-OS uses of it kept in a third page, checked at `(quit)`;
+          3059 cells
+    - [x] 24 x 10 characters (a 4 x 6 font), a pager, graphics on 96 x
+          64, TI-OS's keys (2ND, ALPHA, ON breaks, 2ND QUIT leaves),
+          floats by our own maths, sound on the link port (one voice)
+    - [x] Files are TI-OS's AppVars: read from the archive or RAM, and
+          written -- made in the kept copy as TI-OS makes one; `M:` and
+          far arrays on a 128 KB calculator
+    - [x] The suite in TilEm: 43 ok; `(hwtest)` 9 yes (7 with 48 KB)
+    - [x] **On Mike's calculator** (2026-11-29): the REPL, the demos,
+          the classics and ELIZA, saving (TI-OS lists and archives what
+          Lisp wrote), the editor, the pager, 2ND QUIT, `(hwtest)` 7 yes
+    - [ ] Sound on the real calculator (no earphone adapter yet); a 128
+          KB calculator (`M:`); the Silver Edition

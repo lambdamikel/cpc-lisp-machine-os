@@ -51,7 +51,7 @@
 
     org PART_ORG
     db 1                        ; a background ROM
-    db 1,2,1                    ; mark, version, modification: 1.2.1
+    db 1,3,0                    ; mark, version, modification: 1.3
     dw vm_names
     jp vm_init                  ; the ROM walk: nothing to do
 
