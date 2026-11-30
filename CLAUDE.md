@@ -1157,7 +1157,7 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   Memory mode 1 gives the CPC's layout: the images at &C000, `src/` and
   `lib/` unchanged. **Passed on Mike's calculator**: the REPL, the demos,
   `(quit)` with TI-OS's RAM intact ("yes that worked"), the classics and
-  ELIZA from archived AppVars, `(hwtest)` 6 yes, 2ND QUIT, ON, the pager,
+  ELIZA from archived AppVars, `(hwtest)` 6 yes (saving came after), 2ND QUIT, ON, the pager,
   `(dir)`, the function editor (2026-11-29: "all works well"); sound only
   in TilEm (he has no adapter for the link port).
   **Run `(hwtest)` first**: after ELIZA a 48 KB calculator's string
@@ -1214,6 +1214,29 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   * Sound: one square wave on the link port (`r_tone`, timed by the CPU;
     the key scan off while a note plays: 2% flat with it).
   * 24 columns: fixed text is 23 characters a line at most.
+  * **Saving without TI-OS** (2026-11-29, Mike: "if saving files is
+    possible we should try it"): `files.asm` makes the AppVar in the kept
+    copy as TI-OS makes one -- watched first in TilEm (an AppVar received
+    into RAM, the copy before and after, `ti84run`'s `ram`): the data
+    goes in at **newDataPtr** (&9832), not at the end -- the 31 Y=
+    equations' data above it and every table pointer at or above it
+    move up, in the symbol table (&FE66 down to progPtr, 9 bytes an
+    entry) and the program table; newDataPtr, tempMem, fpBase, FPS go up;
+    the entry goes in at pTemp (bytes up from the new OPS: a free 0, the
+    name backwards, its length, page 0, address high, low, version 0, T2
+    0, &15), pTemp, OPBase, OPS go down. Then the header and the sum
+    (sp_seal) for `(quit)`'s check. While writing, the copy above
+    newDataPtr waits at the top of &82 (tw_g; tr_addr adds it, so a file
+    can be read meanwhile: compile-file). Room: 16 KB less TI-OS's ~8.6.
+    An archived AppVar cannot be changed (no flash writes from an app).
+    Checked through TI-OS: its memory menu lists the file at the right
+    size, it archives it, the next Lisp reads that from flash; save and
+    delete leave TI-OS's pointers byte for byte as they were. The home
+    screen's pointers are useless for such checks: its entry line takes
+    all free RAM as an edit buffer (FPS against OPS) -- look at the copy
+    an app finds. `ti84run`: after `(quit)`, `!tios CMD` runs script
+    commands in TI-OS, `!lisp` starts Lisp again (wait for the loader:
+    the old RS_QUITF is still in RAM until it copies the resident part).
 * **Pocket Lisp** (`pocket/`, 2026-11-19; Mike: "pocket lisp ... a
   board with microcontroller and oled and keys", then colour and a
   bigger screen, the RP2350 chosen; the proposal is a private artifact,

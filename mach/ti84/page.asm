@@ -2186,16 +2186,15 @@ m_m_edit:
     or a
     ret
 
-;; M_QUIT: back to TI-OS (RS_QUIT); under the harness, RS_QUITF says so
-;; and the machine stops: the harness ends
+;; M_QUIT: back to TI-OS (RS_QUIT); under the harness RS_QUITF says so
+;; first: the harness ends there, or follows into TI-OS (ti84run's !tios)
 m_m_quit:
     ld a,(c_echo)
     or a
     jp z,RS_QUIT
     ld a,1
     ld (RS_QUITF),a
-    di
-    halt
+    jp RS_QUIT
 
 ;; M_MIDI: A = a byte -> nowhere: a TI-84 Plus has no MIDI. Under the
 ;; harness it goes to the transcript, as <hex>. All kept but AF.

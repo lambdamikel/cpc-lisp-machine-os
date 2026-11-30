@@ -3,11 +3,11 @@
 *Runs on Mike's TI-84 Plus (OS 2.55MP, 48 KB of RAM): the REPL, the
 demos, the classics and ELIZA from AppVars, `(dir)`, the pager, the
 function editor, ON breaking a program, `(hwtest)` 6 yes (all a 48 KB
-calculator has), 2ND QUIT and `(quit)` back to TI-OS with nothing lost. In TilEm,
-an emulated TI-84 Plus with 128 or 48 KB: the regression tests, 36 of 36
-(20 as the CPC prints them, 16 with the TI's own expectations), and the
-hardware test, 8 yes (6 with 48 KB, which has no RAM disc). Sound has
-run in TilEm only.* The same Lisp as on
+calculator had then), 2ND QUIT and `(quit)` back to TI-OS with nothing
+lost. In TilEm, an emulated TI-84 Plus with 128 or 48 KB: the regression
+tests, 43 of 43 (22 as the CPC prints them, 21 with the TI's own
+expectations), and the hardware test, 9 yes (7 with 48 KB, which has no
+RAM disc). Saving files and sound have run in TilEm only.* The same Lisp as on
 the CPC -- the six images built from the same sources, the compiler
 included -- as **a Flash app**, CPCLISP, started from TI-OS's APPS menu.
 It is the fastest of the ports: a Z80 at 15 MHz, the Lisp at 3.75 times
@@ -71,11 +71,23 @@ with their sizes, `*` for the archived ones:
     ELIZA    *4800
     2 files (* archived)
 
-**Files are read, not written, so far**: `load`, `load :lazy t`,
-`with-open-file`, `read`, `read-line`, `probe-file`, `file-position`.
-`save` and `compile-file` say "cannot open": TI-OS must make an AppVar,
-so it must run, which needs its RAM back and Lisp's put aside meanwhile.
-A 128 KB calculator has the room; a 48 KB one has not.
+**Files are written too**: `save`, `compile-file` (APFEL.FAS is the
+AppVar APFELF), `with-open-file` with `:direction :output`,
+`delete-file`. A file Lisp writes is an AppVar **in RAM**, made as TI-OS
+makes one, in Lisp's copy of TI-OS's RAM: `(quit)` hands it to TI-OS with
+the rest, and TI-OS shows it in its memory menu (2ND MEM, 2:Mem
+Mgmt/Del, B:AppVars), and can archive it there (ENTER) -- then it lasts
+through a "RAM cleared" too. Limits:
+- **Room**: that copy is 16 KB, TI-OS's own share of it some 8-9 KB, so
+  files written take some 7 KB at most in all (`(dir)` shows what is
+  there; `delete-file`, or archive them in TI-OS). A file that does not
+  fit stops with "cannot write the file", and what was written of it
+  stays (as on a full disc); then a new one says "cannot open".
+- **An archived file cannot be written over or deleted from Lisp**
+  (flash is TI-OS's to write): "cannot open". Unarchive it in TI-OS's
+  memory menu first (ENTER again), or write another name.
+- Files in RAM count when Lisp starts: TI-OS's used RAM must stay under
+  16 KB, or Lisp says how much to archive.
 
 **`M:`, the RAM disc**, is there on a 128 KB calculator: 64 KB in RAM
 pages &84-&87, for everything (`save "m:work"`, far arrays). It lasts
@@ -177,18 +189,17 @@ plays; `midi-tune` is not in `(demo)`. ON stops a note.
 Everything of the language, the compiler, floats (+ - * / as the
 Spectrum's, the functions by the PCW's series: no ROM is called), the
 editors, the pretty printer, graphics, turtle graphics, sound, reading
-files, `M:` and far arrays with 128 KB, `(demo)` (what the calculator
-has). Not yet: writing files on A:. Never: speech, MIDI, colours, the
-LambdaSpeak card.
+and writing files, `M:` and far arrays with 128 KB, `(demo)` (what the
+calculator has). Never: speech, MIDI, colours, the LambdaSpeak card.
 
 ## A test of the real calculator
 
 `mach/ti84/hwtest.lsp` (HWTEST.8xv in `build/ti84/8xv/`): send it,
 start Lisp, and **first of all** `(load "hwtest")` and `(hwtest)`. Each
 check says yes or NO: cells, the compiler, an AppVar, lazy loading from
-it, the RAM disc and far arrays (128 KB only), floats, the LCD's pixels.
-TilEm: 8 yes with 128 KB, 6 with 48; **Mike's calculator: 6 yes**
-(2026-11-29). Run after the classics and ELIZA, it said "out of string
+it, saving (HWTEMP, deleted again), the RAM disc and far arrays (128 KB
+only), floats, the LCD's pixels. TilEm: 9 yes with 128 KB, 7 with 48;
+**Mike's calculator: 6 yes** (2026-11-29, before saving was there). Run after the classics and ELIZA, it said "out of string
 space" at lazy loading: a 48 KB calculator starts with some 4.4 KB of
 strings, ELIZA leaves 2.3, the test's lazy load needs more.
 
@@ -197,7 +208,7 @@ strings, ELIZA leaves 2.3, the test's lazy load needs more.
 | | |
 |---|---|
 | `tools/ti84/build-harness.sh` | builds TilEm 2.0's emulation core (patched: below) and `build/ti84/ti84run` |
-| `tools/ti84/ti84run.c` | TilEm headless: `app`, `run`, `key`, `send`, `peek`, `flash`, `shot`, `text`, `regs` from a script; `--lisp` types a file at CPC Lisp and prints the transcript (the PCW harness's protocol: EDHOOK, the paste buffer, `t_out`); `-f VAR.8xv` sends a variable to TI-OS first, through the link port (TilEm's link emulation, the silent protocol TiLP uses); `TI84_RAM48=1` a 48 KB calculator |
+| `tools/ti84/ti84run.c` | TilEm headless: `app`, `run`, `key`, `send`, `peek`, `ram`, `flash`, `shot`, `text`, `regs` from a script; `--lisp` types a file at CPC Lisp and prints the transcript (the PCW harness's protocol: EDHOOK, the paste buffer, `t_out`); `-f VAR.8xv` sends a variable to TI-OS first, through the link port (TilEm's link emulation, the silent protocol TiLP uses); after `(quit)`, `!tios CMD` lines run script commands in TI-OS (a failed check of its RAM is said) and `!lisp` starts Lisp again; `!key N 2ND+MODE` presses the calculator's keys; `TI84_RAM48=1` a 48 KB calculator |
 | `tools/ti84/test.sh` | the suite (`test/NAME.ti84.out` where it differs; the classics get the examples as AppVars) |
 | `tools/ti84/mkapp.py` | pages to `.app` (flash image, for the emulator); with `--key` (or `$TI84_KEY`) signed, plus a `.8xk` for the calculator |
 | `tools/ti84/mk8xv.py` | files to AppVars |
@@ -258,6 +269,16 @@ Each step on Mike's calculator after TilEm:
    In TilEm the pitch was 2% flat until the key scan stopped during a
    note.
 7. **Files**: AppVars, read from the kept RAM and from flash.
+8. **Saving** (Mike: "if saving files is possible we should try it"): an
+   AppVar made in the kept copy as TI-OS makes one. What TI-OS does was
+   watched in TilEm (a 13-byte AppVar received into RAM, the copy before
+   and after: `ti84run`'s `ram` command): its data goes in at
+   newDataPtr, and the Y= equations' data above it and their table
+   pointers move up; the entry goes in at pTemp. Checked through TI-OS
+   itself: after `(quit)` its memory menu lists the file at the right
+   size, archiving it there works, and the next Lisp reads it from
+   flash; saved and deleted again, TI-OS's pointers are byte for byte
+   what they were.
 
 Then on Mike's calculator: the files, ELIZA, `(hwtest)` 6 yes -- after
 an "out of string space" when it came after ELIZA --, 2ND QUIT, ON, the

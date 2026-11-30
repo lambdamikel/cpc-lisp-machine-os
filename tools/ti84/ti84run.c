@@ -16,6 +16,7 @@
  *   regs             PC, SP and the ports' pages
  *   hw               the emulated hardware's registers (TilEm's names)
  *   poke PAGE OFF V  a byte of RAM page PAGE (0-7; hex), at OFF (hex)
+ *   ram PAGE OFF LEN RAM page PAGE's bytes (0-7, OFF and LEN hex), in hex
  *   peek ADDR LEN    TI-OS's RAM as TI-OS sees it (mode 0: &8000-&BFFF is
  *                    page &81, &C000-&FFFF &80), in hex
  *   flash PAGE OFF LEN  a flash page's bytes (PAGE, OFF hex), in hex
@@ -37,7 +38,10 @@
  * the line before them was typed: !type N text, !esc N, !press K N,
  * !shot N file (a .pgm); and !key N 2ND+MODE, the calculator's own keys
  * (the keys[] names), pressed in turn through Lisp's keyboard scan. After the last line the next prompt ends it;
- * (quit) ends it too (RS_QUITF). -t: the limit in calculator seconds.
+ * (quit) ends it too (RS_QUITF) -- unless "!tios CMD" lines follow it:
+ * script commands (above), run in TI-OS once (quit) has put its RAM back
+ * (a failed check, ld_bad, is said), and "!lisp", which starts the app
+ * again and types the lines after it. -t: the limit in calculator seconds.
  * -f: a variable sent to TI-OS before the app starts (send, below).
  *
  * Build: tools/ti84/build-harness.sh (links ~/claude/ti84/build/libtilemcore.a).
@@ -463,6 +467,145 @@ static int cpckey(int k)
 	return -1;
 }
 
+/* script_cmd: one command of a script (above): 0, or 2 if it is none */
+static int script_cmd(const char *line)
+{
+	char cmd[32] = "", arg[480] = "";
+	int ms = 60;
+	if (sscanf(line, "%31s %479s %d", cmd, arg, &ms) < 1
+	    || cmd[0] == '#')
+		return 0;
+	if (!strcmp(cmd, "app"))
+		install_app(arg);
+	else if (!strcmp(cmd, "run"))
+		run_ms(atoi(arg));
+	else if (!strcmp(cmd, "key")) {
+		int k = key_code(arg);
+		tilem_keypad_press_key(calc, k);
+		run_ms(ms);
+		tilem_keypad_release_key(calc, k);
+		run_ms(60);
+	}
+	else if (!strcmp(cmd, "shot"))
+		shot(arg);
+	else if (!strcmp(cmd, "text"))
+		text();
+	else if (!strcmp(cmd, "regs"))
+		printf("PC=%04X SP=%04X\n",
+		       (unsigned) calc->z80.r.pc.w.l,
+		       (unsigned) calc->z80.r.sp.w.l);
+	else if (!strcmp(cmd, "send"))
+		send_var(arg);
+	else if (!strcmp(cmd, "peek") || !strcmp(cmd, "flash")) {
+		unsigned a, b, n = 0, base;
+		if (!strcmp(cmd, "peek")) {
+			sscanf(line, "%*s %x %x", &a, &n);
+			printf("%04X:", a);
+			for (unsigned i = 0; i < n; i++) {
+				unsigned x = (a + i) & 0xFFFF;
+				base = calc->hw.romsize + (x < 0xC000 ? 0x4000 : 0)
+					+ (x & 0x3FFF);
+				printf(" %02X", calc->mem[base]);
+			}
+		}
+		else {
+			sscanf(line, "%*s %x %x %x", &a, &b, &n);
+			printf("%02X:%04X:", a, b);
+			for (unsigned i = 0; i < n; i++)
+				printf(" %02X", calc->mem[a * 0x4000 + ((b + i) & 0x3FFF)]);
+		}
+		printf("\n");
+	}
+	else if (!strcmp(cmd, "ram")) {
+		unsigned pg, off, n = 0;
+		sscanf(line, "%*s %x %x %x", &pg, &off, &n);
+		printf("R%X:%04X:", pg, off);
+		for (unsigned i = 0; i < n; i++)
+			printf(" %02X", calc->mem[calc->hw.romsize + (pg & 7) * 0x4000
+						  + ((off + i) & 0x3FFF)]);
+		printf("\n");
+	}
+	else if (!strcmp(cmd, "poke")) {
+		unsigned pg, off, v;
+		if (sscanf(line, "%*s %x %x %x", &pg, &off, &v) == 3)
+			calc->mem[calc->hw.romsize + (pg & 7) * 0x4000
+				  + (off & 0x3FFF)] = v;
+	}
+	else if (!strcmp(cmd, "hw")) {
+		for (int i = 0; i < calc->hw.nhwregs; i++)
+			printf("%s=%X%s", calc->hw.hwregnames[i],
+			       (unsigned) calc->hwregs[i],
+			       i % 8 == 7 ? "\n" : " ");
+		printf("\nmempagemap %02X %02X %02X %02X\n",
+		       calc->mempagemap[0], calc->mempagemap[1],
+		       calc->mempagemap[2], calc->mempagemap[3]);
+	}
+	else {
+		fprintf(stderr, "ti84run: what is %s?\n", cmd);
+		return 2;
+	}
+	return 0;
+}
+
+/* print_text: the transcript so far, CR LF as LF; then it is empty */
+static void print_text(void)
+{
+	for (size_t k = 0; k < ntext; k++) {
+		if (tbuf[k] == '\r') {
+			if (k + 1 < ntext && tbuf[k + 1] == '\n')
+				continue;
+			putchar('\n');
+		}
+		else
+			putchar(tbuf[k]);
+	}
+	ntext = 0;
+	fflush(stdout);
+}
+
+/* after (quit): TI-OS's RAM put back (or ld_bad: the check failed), then
+ * the lines from *i: "!tios CMD" a script command (above) each, in TI-OS;
+ * "!lisp" starts the app again (CLEAR, APPS, 2) -> 1, the lines after it
+ * typed at that Lisp; else -> 0, the end */
+static int bad;
+static int bp_bad(TilemCalc *c, dword a, void *d)
+{
+	(void) c; (void) a; (void) d;
+	bad = 1;
+	return 0;
+}
+
+static int tios(char lines[][256], int nl, int *i)
+{
+	run_ms(1500);
+	if (bad) {
+		fprintf(stderr, "ti84run: (quit): TI-OS's RAM did not come back as"
+			" it was (ld_bad: its black bar)\n");
+		return 0;
+	}
+	print_text();
+	fprintf(stderr, "ti84run: (quit): back in TI-OS\n");
+	while (*i < nl && !strncmp(lines[*i], "!tios ", 6)) {
+		fflush(stdout);
+		script_cmd(lines[*i] + 6);
+		fflush(stdout);
+		(*i)++;
+	}
+	if (*i < nl && !strcmp(lines[*i], "!lisp")) {
+		(*i)++;
+		tilem_keypad_press_key(calc, TILEM_KEY_CLEAR); run_ms(60);
+		tilem_keypad_release_key(calc, TILEM_KEY_CLEAR); run_ms(300);
+		tilem_keypad_press_key(calc, TILEM_KEY_MATRIX); run_ms(60);
+		tilem_keypad_release_key(calc, TILEM_KEY_MATRIX); run_ms(500);
+		tilem_keypad_press_key(calc, TILEM_KEY_2); run_ms(60);
+		tilem_keypad_release_key(calc, TILEM_KEY_2);
+		run_ms(2000);           /* the loader's copy clears RS_QUITF */
+		fprintf(stderr, "ti84run: Lisp again\n");
+		return 1;
+	}
+	return 0;
+}
+
 static const char *sendfiles[64];
 static int nsend;
 
@@ -487,6 +630,7 @@ static int lisp(const char *build, const char *file, double secs,
 	snprintf(path, sizeof path, "%s/loader.sym", build);
 	load_syms(path);
 	unsigned res_img = sym("RES_IMG");
+	unsigned ld_bad = sym("LD_BAD");
 
 	snprintf(path, sizeof path, "%s/cpclisp.app", build);
 	install_app(path);
@@ -519,6 +663,9 @@ static int lisp(const char *build, const char *file, double secs,
 		(APP_TOP - AP_PA) * 0x4000 + (t_out - 0xC000), 0xFFFFFFFF, bp_out, NULL);
 	tilem_z80_add_breakpoint(calc, TILEM_BREAK_MEM_EXEC, edhook, edhook,
 		0xFFFF, bp_hook, NULL);
+	tilem_z80_add_breakpoint(calc, TILEM_BREAK_MEM_EXEC | TILEM_BREAK_PHYSICAL,
+		APP_TOP * 0x4000 + (ld_bad - 0x4000),
+		APP_TOP * 0x4000 + (ld_bad - 0x4000), 0xFFFFFFFF, bp_bad, NULL);
 	if (getenv("TI84_LINKLOG")) {
 		linklog = fopen(getenv("TI84_LINKLOG"), "w");
 		linklast = calc->z80.clock;
@@ -539,7 +686,14 @@ static int lisp(const char *build, const char *file, double secs,
 		run_ms(2);
 		t += 2;
 		if (t > limit) { why = "TIMEOUT"; break; }
-		if (*ram(RS_QUITF)) { why = "quit"; break; }
+		if (*ram(RS_QUITF)) {
+			why = "quit";
+			if (!tios(lines, nl, &i))
+				break;
+			ntodo = 0; done = 0; after_keys = 0; hook_by = -1;
+			why = "done";       /* (hooked: the new prompt's) */
+			continue;
+		}
 		if (ntodo && todo[0].at <= frames() && pasted()) {
 			if (todo[0].kind == 1)
 				shot(todo[0].data);
@@ -639,15 +793,7 @@ static int lisp(const char *build, const char *file, double secs,
 			calc->mempagemap[1], calc->mempagemap[3]);
 		text_screen_err();
 	}
-	for (size_t k = 0; k < ntext; k++) {
-		if (tbuf[k] == '\r') {
-			if (k + 1 < ntext && tbuf[k + 1] == '\n')
-				continue;
-			putchar('\n');
-		}
-		else
-			putchar(tbuf[k]);
-	}
+	print_text();
 	return 0;
 }
 
@@ -707,72 +853,9 @@ int main(int argc, char **argv)
 	if (!s) { perror(argv[2]); return 2; }
 	char line[512];
 	while (fgets(line, sizeof line, s)) {
-		char cmd[32] = "", arg[480] = "";
-		int ms = 60;
 		line[strcspn(line, "\r\n")] = 0;
-		if (sscanf(line, "%31s %479s %d", cmd, arg, &ms) < 1
-		    || cmd[0] == '#')
-			continue;
-		if (!strcmp(cmd, "app"))
-			install_app(arg);
-		else if (!strcmp(cmd, "run"))
-			run_ms(atoi(arg));
-		else if (!strcmp(cmd, "key")) {
-			int k = key_code(arg);
-			tilem_keypad_press_key(calc, k);
-			run_ms(ms);
-			tilem_keypad_release_key(calc, k);
-			run_ms(60);
-		}
-		else if (!strcmp(cmd, "shot"))
-			shot(arg);
-		else if (!strcmp(cmd, "text"))
-			text();
-		else if (!strcmp(cmd, "regs"))
-			printf("PC=%04X SP=%04X\n",
-			       (unsigned) calc->z80.r.pc.w.l,
-			       (unsigned) calc->z80.r.sp.w.l);
-		else if (!strcmp(cmd, "send"))
-			send_var(arg);
-		else if (!strcmp(cmd, "peek") || !strcmp(cmd, "flash")) {
-			unsigned a, b, n = 0, base;
-			if (!strcmp(cmd, "peek")) {
-				sscanf(line, "%*s %x %x", &a, &n);
-				printf("%04X:", a);
-				for (unsigned i = 0; i < n; i++) {
-					unsigned x = (a + i) & 0xFFFF;
-					base = calc->hw.romsize + (x < 0xC000 ? 0x4000 : 0)
-						+ (x & 0x3FFF);
-					printf(" %02X", calc->mem[base]);
-				}
-			}
-			else {
-				sscanf(line, "%*s %x %x %x", &a, &b, &n);
-				printf("%02X:%04X:", a, b);
-				for (unsigned i = 0; i < n; i++)
-					printf(" %02X", calc->mem[a * 0x4000 + ((b + i) & 0x3FFF)]);
-			}
-			printf("\n");
-		}
-		else if (!strcmp(cmd, "poke")) {
-			unsigned pg, off, v;
-			if (sscanf(line, "%*s %x %x %x", &pg, &off, &v) == 3)
-				calc->mem[calc->hw.romsize + (pg & 7) * 0x4000
-					  + (off & 0x3FFF)] = v;
-		}
-		else if (!strcmp(cmd, "hw")) {
-			for (int i = 0; i < calc->hw.nhwregs; i++)
-				printf("%s=%X%s", calc->hw.hwregnames[i],
-				       (unsigned) calc->hwregs[i],
-				       i % 8 == 7 ? "\n" : " ");
-			printf("\nmempagemap %02X %02X %02X %02X\n",
-			       calc->mempagemap[0], calc->mempagemap[1],
-			       calc->mempagemap[2], calc->mempagemap[3]);
-		}
-		else {
-			fprintf(stderr, "ti84run: what is %s?\n", cmd);
+		if (script_cmd(line))
 			return 2;
-		}
 	}
 	return 0;
 }

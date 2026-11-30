@@ -638,11 +638,13 @@ checked byte for byte.
 **Files** are TI-OS's AppVars, named as the file is without ".LSP":
 `(load "eliza")` loads the AppVar ELIZA. `tools/ti84/mk8xv.py` makes
 them from files on a PC (`mk8xv.py -o out examples/*.lsp`: the classics
-and the Apfelmaennchen), archived; `(dir)` lists them. They are read --
-from the archive or from RAM -- **not written yet**: `save` and
-`compile-file` need TI-OS to make the AppVar, which needs Lisp's RAM put
-aside meanwhile, and a 48 KB calculator has nowhere to put it. A 128 KB
-one has the RAM disc `M:`, 64 KB, for everything.
+and the Apfelmaennchen), archived; `(dir)` lists them. Lisp reads them
+from the archive or from RAM, and **writes** them -- `save`,
+`compile-file` -- as AppVars in RAM, made in its copy of TI-OS's RAM as
+TI-OS makes one: `(quit)` hands them over, and TI-OS can archive them
+(2ND MEM). Some 7 KB of files fit in RAM at a time; an archived file is
+TI-OS's to change. A 128 KB calculator also has the RAM disc `M:`, 64
+KB.
 
 **How it works**: the 84 Plus's memory mode 1 shows RAM at &4000 and
 &8000 and any page -- flash or RAM -- at &C000: the CPC's layout, so the
@@ -662,8 +664,9 @@ demos, the classics and ELIZA from AppVars, the pager, the function
 editor, `(hwtest)` 6 yes, 2ND QUIT and `(quit)` with nothing lost (Mike: "wow, it's fast compared to the other
 platforms!!"). **In TilEm** (`tools/ti84/ti84run`, TilEm 2.0's core
 headless, four of its bugs patched; it needs a TI-84 Plus ROM, which is
-TI's and not here) the regression tests pass, 36 of 36, and `(hwtest)`
-says 8 yes (6 with 48 KB). Sound has run in TilEm only so far.
+TI's and not here) the regression tests pass, 43 of 43, and `(hwtest)`
+says 9 yes (7 with 48 KB); saving files and sound have run there only
+so far.
 
 ## On a TRS-80
 

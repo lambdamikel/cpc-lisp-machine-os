@@ -9,9 +9,9 @@
 ;;; little for lazy loading's file buffer ("out of string space").
 ;;;
 ;;; Send it first: tools/ti84/mk8xv.py mach/ti84/hwtest.lsp makes
-;;; HWTEST.8xv, tools/ti84/send.py (or TiLP) sends it. It writes nothing
-;;; on the calculator's own files; on M: (128 KB) WORK.LSP, T.FAR, B.FAR
-;;; (S.FAR comes and goes). The lines it prints fit 24 columns.
+;;; HWTEST.8xv, tools/ti84/send.py (or TiLP) sends it. It writes the
+;;; AppVar HWTEMP and deletes it again; on M: (128 KB) WORK.LSP, T.FAR,
+;;; B.FAR (S.FAR comes and goes). The lines it prints fit 24 columns.
 
 (defvar *hw-yes* 0)
 (defvar *hw-no* 0)
@@ -53,15 +53,23 @@
                 (load "hwtest" :lazy t)
                 (hw-sq 9))
             81)
+  (hw-check 5 "saving"
+            #'(lambda ()
+                (save "hwtemp" 'hw-sq)
+                (fmakunbound 'hw-sq)
+                (load "hwtemp")
+                (delete-file "hwtemp")
+                (list (hw-sq 7) (probe-file "hwtemp")))
+            '(49 nil))
   (when *hw-m*
-    (hw-check 5 "RAM disc"
+    (hw-check 6 "RAM disc"
               #'(lambda ()
                   (save "m:work" 'hw-sq)
                   (fmakunbound 'hw-sq)
                   (load "m:work")
                   (list (hw-sq 7) (probe-file "m:work")))
               '(49 "m:work"))
-    (hw-check 6 "far arrays"
+    (hw-check 7 "far arrays"
               #'(lambda ()
                   (make-far-array "s" 10)
                   (let ((b (make-far-array "b" 30000
@@ -74,12 +82,12 @@
                     (list (far-ref b 16000) (far-ref b 29999) (far-ref a 7)
                           (hw-byte "m:b.far" 16002) (hw-byte "m:b.far" 30001))))
               '(65 66 42 65 66)))
-  (hw-check 7 "floats"
+  (hw-check 8 "floats"
             #'(lambda ()
                 (list (floor (* 10000 (sqrt 2.0))) (floor (* 1000 (sin 1.0)))
                       (floor (* 1000 (exp 1.0))) (floor (* 1000 (- 7.9 7)))))
             '(14142 841 2718 900))
-  (hw-check 8 "pixels"
+  (hw-check 9 "pixels"
             #'(lambda ()
                 (cls) (disc 320 200 40 1) (box 100 100 140 140 1)
                 (prog1 (list (test 320 200) (test 120 100) (test 500 300))

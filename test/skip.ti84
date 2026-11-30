@@ -1,11 +1,2 @@
 # tests the TI-84 Plus version skips (tools/ti84/test.sh): the LambdaSpeak card
 card
-# files written (save, compile-file, open for output: TI-OS must make the
-# AppVar -- not yet); reading AppVars works (the classic* tests)
-classicanimals
-disc
-disccd
-disccomp
-disclazy
-discstream
-discstruct

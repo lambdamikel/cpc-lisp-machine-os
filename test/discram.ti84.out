@@ -113,15 +113,15 @@ ONE     .LSP   1K
 
 NIL
 LISP> (save "disc" 'sq)
-Error: cannot open "disc"
+(SQ)
 LISP> (fmakunbound 'sq)
 SQ
 LISP> (load "disc")
-Error: cannot open "disc"
+T
 LISP> (sq 6)
-Error: undefined function SQ
+36
 LISP> (delete-file "disc")
-Error: no such file: "disc"
+T
 LISP> (dir)
 TISAMPLE *6530
 XYINPUT  *419

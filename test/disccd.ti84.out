@@ -1,0 +1,33 @@
+LISP> (cd)
+"A:"
+LISP> (cd "a:")
+T
+LISP> (cd)
+"A:"
+LISP> (defun cdt () 1)
+CDT
+LISP> (save "cdtest")
+(CDT)
+LISP> (dir "a:")
+TISAMPLE *6530
+XYINPUT  *419
+CDTEST    21
+3 files (* archived)
+NIL
+LISP> (cd "z:")
+NIL
+LISP> (cd "")
+NIL
+LISP> (cd nil)
+T
+LISP> (cd)
+"A:"
+LISP> (dir "z:")
+Error: no such drive: z:
+LISP> (dir)
+TISAMPLE *6530
+XYINPUT  *419
+CDTEST    21
+3 files (* archived)
+NIL
+LISP> 
