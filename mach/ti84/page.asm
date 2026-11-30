@@ -57,6 +57,7 @@ c_drawn:    db 0                ; it is on the screen (the cell inverted)
 c_esc:      db 0                ; 31 (locate): bytes still to come
 c_parm:     db 0                ;   the column, when the row comes
 c_echo:     db 0                ; 1: the harness gets it all too (t_out)
+c_scrl:     db 0                ; scrolls since a key was read (the pager)
 c_pen:      db 0                ; the text pen, 0 or 1 (pixels dark)
 c_paper:    db 0                ;   and paper
 c_inks:     defs 16             ; (VID_INK's)
@@ -70,6 +71,8 @@ k_last:     db 0                ; the key held, or &FF
 k_cnt:      db 0                ;   ticks until it repeats
 k_mod:      db 0                ; 0, 1 2ND, 2 ALPHA, 3 ALPHA twice (small)
 k_lock:     db 0                ; 1: ALPHA locked (2ND ALPHA)
+k_ind:      db 0                ; the mark that says so: 0 none, 1 2ND,
+k_shown:    db 0                ;   2 ALPHA, 3 small, 4 locked; and drawn
 k_in:       db 0                ; the queue: where the next goes in,
 k_out:      db 0                ;   where the next comes out
 k_q:        defs 16
@@ -479,11 +482,22 @@ c_lf:
     ret
 
 ;; c_scroll: the screen up a character row: SCRBUF's rows moved up, the bottom
-;; row the paper's, all written to the LCD; the shadow likewise
+;; row the paper's, all written to the LCD; the shadow likewise. With only
+;; ten rows, a scroll that would take off a row printed since a key was
+;; last read waits first (c_more), unless the harness is reading
 c_scroll:
     push bc
     push de
     push hl
+    ld a,(c_echo)
+    or a
+    jr nz,.go
+    ld hl,c_scrl
+    inc (hl)
+    ld a,(hl)
+    cp VROWS
+    call nc,c_more
+.go:
     ld hl,SCRBUF+FBW*CELLH
     ld de,SCRBUF
     ld bc,FBW*CELLH*(VROWS-1)
@@ -514,6 +528,114 @@ c_scroll:
     pop de
     pop bc
     ret
+
+;; c_more: a screen of output has gone by since a key was read: a mark at
+;; the bottom right, then any key goes on (it is taken; ON is left for the
+;; break: the Lisp sees it next). All kept but AF.
+c_more:
+    push bc
+    push de
+    push hl
+    ld hl,more_mark
+    ld b,FBW-1
+    call d_strip
+.w:
+    call k_indshow
+    call m_key_read
+    jr c,.key
+    halt
+    jr .w
+.key:
+    cp #FC
+    call z,m_key_unread
+    ld hl,no_mark
+    ld b,FBW-1
+    call d_strip
+    ld a,1
+    ld (c_scrl),a
+    pop hl
+    pop de
+    pop bc
+    ret
+more_mark:  db #1F,#0E,#04,#00  ; a triangle, pointing down
+no_mark:    db 0,0,0,0
+
+;; d_strip: HL = four bytes, B = a byte column -> the screen's spare rows
+;; (60-63, under the text) there. AF, BC, DE, HL lost.
+d_strip:
+    push hl
+    ld l,SCRH-4
+    ld h,0
+    push bc
+    call fb_row
+    pop bc
+    ld a,b
+    add a,l
+    ld l,a
+    jr nc,.n
+    inc h
+.n:
+    ex de,hl                    ; DE = the first byte in SCRBUF
+    pop hl
+    push hl
+    ld c,4
+.c:
+    ld a,(hl)
+    ld (de),a
+    inc hl
+    ld a,e
+    add a,FBW
+    ld e,a
+    jr nc,.m
+    inc d
+.m:
+    dec c
+    jr nz,.c
+    ld c,SCRH-4
+    call lcd_at
+    pop hl
+    ld b,4
+.l:
+    ld a,(hl)
+    call lcd_dat
+    inc hl
+    djnz .l
+    ret
+
+;; k_indshow: the mark for 2ND and ALPHA, at the bottom left, if it is not
+;; the one drawn (the interrupt's keys say which: drawing is left to the
+;; reading of keys, never the interrupt). All kept but AF.
+k_indshow:
+    ld a,(k_ind)
+    push hl
+    ld hl,k_shown
+    cp (hl)
+    pop hl
+    ret z
+    ld (k_shown),a
+    push bc
+    push de
+    push hl
+    add a,a
+    add a,a
+    ld hl,ind_marks
+    add a,l
+    ld l,a
+    jr nc,.n
+    inc h
+.n:
+    ld b,0
+    call d_strip
+    pop hl
+    pop de
+    pop bc
+    ret
+ind_marks:
+    db 0,0,0,0                  ; none
+    db #40,#E0,#40,#40          ; 2ND: an arrow up
+    db #40,#A0,#E0,#A0          ; ALPHA: A
+    db #00,#60,#A0,#60          ; small: a
+    db #48,#A8,#E8,#A8          ; locked: A and a bar
 
 ;; c_clrrow: A = a row -> its pixels the paper's, its shadow blank
 c_clrrow:
@@ -575,6 +697,8 @@ c_clear:
     ld (c_col),a
     ld (c_row),a
     ld (c_drawn),a
+    ld (c_scrl),a
+    ld (k_shown),a              ; (the mark is gone with the rest)
     ret
 
 ;; c_setcur: H = column, L = row, from 1 -> the cursor there, kept on the
@@ -1143,6 +1267,7 @@ k_emit:
     ld c,a
     xor a
     ld (k_mod),a
+    call k_setind
     ld a,c
     or a
     ret z
@@ -1155,7 +1280,7 @@ k_emit:
     xor a                       ; 2ND twice: neither
 .s:
     ld (k_mod),a
-    ret
+    jr k_setind
 .alpha:
     ld a,(k_mod)
     cp 1
@@ -1170,17 +1295,29 @@ k_emit:
     ld a,2
 .m:
     ld (k_mod),a
-    ret
+    jr k_setind
 .lock:
     ld a,1
     ld (k_lock),a
     xor a
     ld (k_mod),a
-    ret
+    jr k_setind
 .unlock:
     xor a
     ld (k_lock),a
     ld (k_mod),a
+;; k_setind: k_ind from k_mod and k_lock (the mark to show). BC, DE, HL
+;; kept.
+k_setind:
+    ld a,(k_mod)
+    or a
+    jr nz,.set
+    ld a,(k_lock)
+    or a
+    jr z,.set
+    ld a,4
+.set:
+    ld (k_ind),a
     ret
 
 ;; k_queue: A = a code -> into the queue, unless it is full. ESC makes the
@@ -1297,13 +1434,23 @@ k_record:
     inc l
     jr .r
 
-;; KEY_READ: -> carry and A = a character; no carry if there is none
+;; KEY_READ: -> carry and A = a character; no carry if there is none.
+;; A key read: the pager's count starts again (c_scroll). The mark for 2ND
+;; and ALPHA is brought up to date here.
 m_key_read:
+    call k_indshow
     call k_backed
-    ret c
+    jr c,.got
     call k_paste
-    ret c
-    jp k_pop
+    jr c,.got
+    call k_pop
+    ret nc
+.got:
+    push af
+    xor a
+    ld (c_scrl),a
+    pop af
+    ret
 
 ;; KEY_WAIT: -> A = a character
 m_key_wait:

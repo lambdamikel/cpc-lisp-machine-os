@@ -350,10 +350,8 @@ r_boot:
     ld a,(SEG_A)                ;   then page A
     ld (RS_P3),a
     out (P_MAPC),a
-    call P_INIT                 ; (the screen cleared)
+    call P_INIT                 ; (the screen cleared: the marks gone)
     di
-    ld a,4
-    call rb_mark                ; 5: page A ready, the core next
     ld a,(RS_SEGS)              ; bank 0: the core
     ld (RS_P3),a
     out (P_MAPC),a
