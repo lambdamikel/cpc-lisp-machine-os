@@ -42,7 +42,8 @@ with `(quit)`, nothing lost: 24 by 10 characters on its 96 by 64 pixels,
 graphics, one voice on the link port, TI-OS's AppVars as files. A Z80 at
 15 MHz makes it the fastest of the ports, the Lisp at 3.75 times the CPC
 464. It runs on a real TI-84 Plus -- the hardware test passes there ([*On the TI-84
-Plus*](#on-the-ti-84-plus), below).
+Plus*](#on-the-ti-84-plus), below, with photos; screenshots
+[below](#screenshots)).
 
     CPC Lisp 1.2.1
     A Lisp machine for the Amstrad CPC
@@ -125,7 +126,8 @@ at the end says what is in each.
 ## Screenshots
 
 From the emulators: MAME for the CPC, trs80gp for the TRS-80s, ZEsarUX
-for the ZX Spectrum and the PCW, openMSX for the MSX. The same programs,
+for the ZX Spectrum and the PCW, openMSX for the MSX, TilEm for the
+TI-84 Plus. The same programs,
 the same Lisp.
 
 **On the Amstrad CPC**
@@ -135,12 +137,12 @@ the same Lisp.
 <tr><td align="center" valign="top"><img src="docs/images/cpc-tree.png" width="190" alt="<code>(tree)</code>: a recursive tree"><br><code>(tree)</code>: a recursive tree</td><td align="center" valign="top"><img src="docs/images/cpc-shapes.png" width="190" alt="<code>(shapes)</code>: discs and boxes in 16 colours"><br><code>(shapes)</code>: discs and boxes in 16 colours</td><td align="center" valign="top"><img src="docs/images/cpc-sierpinski.png" width="190" alt="<code>(sierpinski)</code>: the chaos game"><br><code>(sierpinski)</code>: the chaos game</td><td align="center" valign="top"><img src="docs/images/cpc-moire.png" width="190" alt="<code>(moire)</code>: lines drawn with XOR"><br><code>(moire)</code>: lines drawn with XOR</td></tr>
 </table>
 
-**The Apfelmaennchen on all six** -- `(load "apfel")`, `(apfel)`, from
+**The Apfelmaennchen on all seven** -- `(load "apfel")`, `(apfel)`, from
 the demo disc ([`examples/apfel.lsp`](examples/apfel.lsp)) -- the same
 program on each:
 
 <table>
-<tr><td align="center" valign="top"><img src="docs/images/cpc-apfel.png" width="152" alt="(apfel) on the CPC: mode 2, compiled"><br><code>(apfel)</code> on the CPC: mode 2, compiled</td><td align="center" valign="top"><img src="docs/images/zx-apfel.png" width="152" alt="(apfel) on the ZX Spectrum: 256 by 192, compiled"><br><code>(apfel)</code> on the ZX Spectrum: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/msx-apfel.png" width="152" alt="(apfel) on the MSX: 256 by 192, compiled"><br><code>(apfel)</code> on the MSX: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/m4-apfel.png" width="152" alt="(apfel) on the TRS-80 Model 4: the high-resolution board"><br><code>(apfel)</code> on the TRS-80 Model 4: the high-resolution board</td><td align="center" valign="top"><img src="docs/images/trs80-apfel.png" width="152" alt="(apfel) on the TRS-80 Model I: in the 2 x 3 blocks"><br><code>(apfel)</code> on the TRS-80 Model I: in the 2 x 3 blocks</td><td align="center" valign="top"><img src="docs/images/pcw-apfel.png" width="152" alt="(apfel) on the Amstrad PCW: 640 by 256, one colour, compiled"><br><code>(apfel)</code> on the Amstrad PCW: one colour, compiled (ZEsarUX; not yet on a real PCW)</td></tr>
+<tr><td align="center" valign="top"><img src="docs/images/cpc-apfel.png" width="152" alt="(apfel) on the CPC: mode 2, compiled"><br><code>(apfel)</code> on the CPC: mode 2, compiled</td><td align="center" valign="top"><img src="docs/images/zx-apfel.png" width="152" alt="(apfel) on the ZX Spectrum: 256 by 192, compiled"><br><code>(apfel)</code> on the ZX Spectrum: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/msx-apfel.png" width="152" alt="(apfel) on the MSX: 256 by 192, compiled"><br><code>(apfel)</code> on the MSX: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/m4-apfel.png" width="152" alt="(apfel) on the TRS-80 Model 4: the high-resolution board"><br><code>(apfel)</code> on the TRS-80 Model 4: the high-resolution board</td><td align="center" valign="top"><img src="docs/images/trs80-apfel.png" width="152" alt="(apfel) on the TRS-80 Model I: in the 2 x 3 blocks"><br><code>(apfel)</code> on the TRS-80 Model I: in the 2 x 3 blocks</td><td align="center" valign="top"><img src="docs/images/pcw-apfel.png" width="152" alt="(apfel) on the Amstrad PCW: 640 by 256, one colour, compiled"><br><code>(apfel)</code> on the Amstrad PCW: one colour, compiled (ZEsarUX; not yet on a real PCW)</td><td align="center" valign="top"><img src="docs/images/ti84-apfel.png" width="152" alt="(apfel) on the TI-84 Plus: 96 by 64, compiled"><br><code>(apfel)</code> on the TI-84 Plus: 96 by 64, compiled</td></tr>
 </table>
 
 **On the ZX Spectrum +2A, with a DivMMC** (in ZEsarUX; photos of the
@@ -164,6 +166,15 @@ HX-10; photos of a real one and a VG-8020 [below](#on-the-msx))
 <table>
 <tr><td align="center" valign="top"><img src="docs/images/pcw-repl.png" width="190" alt="The REPL on the PCW, 90 by 32"><br>The REPL, 90 by 32: <code>loop</code>, <code>format</code>, floats, the compiler</td><td align="center" valign="top"><img src="docs/images/pcw-ed.png" width="190" alt="The function editor on the PCW"><br>The function editor: <code>(ed 'rose)</code>; COPY is done</td><td align="center" valign="top"><img src="docs/images/pcw-rose.png" width="190" alt="(rose) on the PCW"><br><code>(rose)</code>: floats by our own maths</td><td align="center" valign="top"><img src="docs/images/pcw-koch.png" width="190" alt="(koch 4) on the PCW"><br><code>(koch 4)</code></td></tr>
 <tr><td align="center" valign="top"><img src="docs/images/pcw-tree.png" width="190" alt="(tree) on the PCW"><br><code>(tree)</code></td><td align="center" valign="top"><img src="docs/images/pcw-shapes.png" width="190" alt="(shapes) on the PCW"><br><code>(shapes)</code>: one colour, every pen lights</td><td align="center" valign="top"><img src="docs/images/pcw-sierpinski.png" width="190" alt="(sierpinski) on the PCW"><br><code>(sierpinski)</code></td><td align="center" valign="top"><img src="docs/images/pcw-moire.png" width="190" alt="(moire) on the PCW"><br><code>(moire)</code>: lines drawn with XOR</td></tr>
+</table>
+
+**On the TI-84 Plus** (in TilEm, a 48 KB calculator like Mike's; photos
+of the real one [below](#on-the-ti-84-plus))
+
+<table>
+<tr><td align="center" valign="top"><img src="docs/images/ti84-repl.png" width="190" alt="The REPL on the TI-84 Plus, 24 by 10"><br>The REPL, 24 by 10: <code>mapcar</code>, floats, the compiler</td><td align="center" valign="top"><img src="docs/images/ti84-ed.png" width="190" alt="The function editor on the TI-84 Plus"><br>The function editor: <code>(ed 'rose)</code>; MODE is done</td><td align="center" valign="top"><img src="docs/images/ti84-rose.png" width="190" alt="(rose) on the TI-84 Plus"><br><code>(rose)</code></td><td align="center" valign="top"><img src="docs/images/ti84-koch.png" width="190" alt="(koch 4) on the TI-84 Plus"><br><code>(koch 4)</code></td></tr>
+<tr><td align="center" valign="top"><img src="docs/images/ti84-tree.png" width="190" alt="(tree) on the TI-84 Plus"><br><code>(tree)</code></td><td align="center" valign="top"><img src="docs/images/ti84-shapes.png" width="190" alt="(shapes) on the TI-84 Plus"><br><code>(shapes)</code>: one colour, every pen darkens</td><td align="center" valign="top"><img src="docs/images/ti84-sierpinski.png" width="190" alt="(sierpinski) on the TI-84 Plus"><br><code>(sierpinski)</code></td><td align="center" valign="top"><img src="docs/images/ti84-moire.png" width="190" alt="(moire) on the TI-84 Plus"><br><code>(moire)</code>: lines drawn with XOR</td></tr>
+<tr><td align="center" valign="top"><img src="docs/images/ti84-apfel.png" width="190" alt="(apfel) on the TI-84 Plus"><br><code>(apfel)</code>: the Apfelmaennchen, compiled</td><td align="center" valign="top"><img src="docs/images/ti84-torus.png" width="190" alt="(torus) on the TI-84 Plus, done in 22.95 seconds"><br><code>(torus)</code>: 22.95 s -- the CPC takes 55</td><td align="center" valign="top"><img src="docs/images/ti84-eliza.png" width="190" alt="ELIZA on the TI-84 Plus"><br>ELIZA, from the classics: an AppVar</td><td align="center" valign="top"><img src="docs/images/ti84-life.png" width="190" alt="(life 4) on the TI-84 Plus"><br><code>(life 4)</code>: Conway's Life</td></tr>
 </table>
 
 **On the TRS-80 Model 4, with the high-resolution board**
@@ -658,6 +669,12 @@ waits for a key before unread lines scroll away, graphics on the 96 by
 breaks, MODE is COPY. Sound: one voice, a square wave on the link port.
 Floats: our own (the PCW's). [`mach/ti84/README.md`](mach/ti84/README.md)
 has the key chart and the rest.
+
+**On a real TI-84 Plus** -- photos, Mike's calculator:
+
+<table>
+<tr><td align="center" valign="top"><a href="docs/images/ti84-real-repl.jpg"><img src="docs/images/ti84-real-repl.jpg" width="250" alt="CPC Lisp's REPL on a real TI-84 Plus"></a><br>The REPL</td><td align="center" valign="top"><a href="docs/images/ti84-real-ed.jpg"><img src="docs/images/ti84-real-ed.jpg" width="250" alt="CPC Lisp's function editor on a real TI-84 Plus, showing KOCH"></a><br>The function editor: <code>(ed 'koch)</code></td><td align="center" valign="top"><a href="docs/images/ti84-real-koch.jpg"><img src="docs/images/ti84-real-koch.jpg" width="250" alt="A Koch snowflake on a real TI-84 Plus"></a><br>A Koch snowflake: <code>(koch)</code></td></tr>
+</table>
 
 **It runs on Mike's TI-84 Plus** (OS 2.55MP, 48 KB): the REPL, the
 demos, the classics and ELIZA from AppVars, saving files (which TI-OS
