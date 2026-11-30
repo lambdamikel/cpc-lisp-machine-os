@@ -1111,8 +1111,12 @@ m_m_vidchar:
 ;;   2ND     2ND x [  2ND - ]  2ND ( {  2ND ) }  2ND / \  2ND ^ |
 ;;           2ND , `  2ND . ;  2ND (-) "  2ND + &  2ND 0 ~  2ND STO ;
 ;;           2ND MATH =  2ND x^2 <  2ND x^-1 >  2ND 1-9: ! @ # $ % ^ & * ?
-;;           2ND DEL CLR, 2ND MODE ESC; the arrows move the copy cursor
-;;           (the CPC's SHIFT)
+;;           2ND DEL CLR; the arrows move the copy cursor (the CPC's
+;;           SHIFT)
+;;   2ND MODE   QUIT, as printed above it: back to TI-OS, as (quit) --
+;;           wherever Lisp reads a key: at the prompt, in the pager or the
+;;           editors, and in the core's look for ESC while it evaluates
+;;           (KEY_READ: its code, &FD, never reaches the Lisp)
 
 KQ          equ 16              ; the queue's size
 REPDEL      equ 25              ; ticks before a held key repeats,
@@ -1137,7 +1141,7 @@ k_2nd:
     db ';','@','%','*','{',0,0,0
     db '~','!','$','&','`',0,0,' '
     db 0,';',0,0,'<','>','=',0
-    db 0,0,0,0,9,0,#FC,#10
+    db 0,0,0,0,9,0,#FD,#10              ;   2ND MODE: QUIT
 k_alpha:
     db #F9,#FA,#FB,#F8,0,0,0,0
     db 13,#22,'W','R','M','H',#10,0
@@ -1436,7 +1440,8 @@ k_record:
 
 ;; KEY_READ: -> carry and A = a character; no carry if there is none.
 ;; A key read: the pager's count starts again (c_scroll). The mark for 2ND
-;; and ALPHA is brought up to date here.
+;; and ALPHA is brought up to date here. 2ND MODE (QUIT) goes back to
+;; TI-OS from here: M_QUIT.
 m_key_read:
     call k_indshow
     call k_backed
@@ -1445,6 +1450,9 @@ m_key_read:
     jr c,.got
     call k_pop
     ret nc
+    cp #FD
+    jp z,m_m_quit
+    scf
 .got:
     push af
     xor a

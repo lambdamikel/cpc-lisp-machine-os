@@ -47,7 +47,9 @@ tidies its flash first; `send.py` waits and tries again). If it asks
 Lisp takes TI-OS's RAM while it runs and keeps what TI-OS uses of it
 aside. If that is more than 16 KB, it says how many bytes to free and
 goes back to TI-OS, which is untouched: archive or delete variables
-(2ND MEM, 2:Mem Mgmt/Del) and start it again. **`(quit)`** goes back to
+(2ND MEM, 2:Mem Mgmt/Del) and start it again. **`(quit)`**, or **2ND
+QUIT** (2ND MODE) at any time -- at the prompt, in the pager, in a
+program that runs (as ON would break it) -- goes back to
 TI-OS's home screen, its RAM as it was -- checked byte for byte: if it
 did not come back right, a black bar across the top and a halt, rather
 than a TI-OS with damaged RAM (take a battery out and in).
@@ -138,7 +140,8 @@ the screen, so the REPL's printing scrolls a drawing.
 
 Like TI-OS: 2ND and ALPHA are pressed before the key they change.
 2ND ALPHA locks ALPHA, and ALPHA again unlocks it. ALPHA twice gives a
-small letter. **ON breaks** (the CPC's ESC).
+small letter. **ON breaks** (the CPC's ESC); **2ND QUIT** leaves, as
+`(quit)`.
 
 | | plain | ALPHA | 2ND |
 |---|---|---|---|
@@ -154,7 +157,7 @@ small letter. **ON breaks** (the CPC's ESC).
 | ENTER | return | | |
 | DEL | delete | | CLR |
 | CLEAR | CLR | | |
-| MODE | COPY (the function editor's done) | | ESC |
+| MODE | COPY (the function editor's done) | | QUIT: back to TI-OS |
 | Y= | TAB | | |
 | arrows | the cursor | a line's ends (CPC CTRL) | the copy cursor (CPC SHIFT) |
 

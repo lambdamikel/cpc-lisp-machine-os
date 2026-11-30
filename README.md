@@ -631,8 +631,9 @@ Edition should run it too, untried; not the TI-83 Plus or the CE.
 
 **Installing**: `cpclisp.8xk` (`MACH=ti84 tools/build.sh` makes it in
 `build/ti84/`), sent with TiLP or `tools/ti84/send.py` with the
-calculator on at its home screen. Then **APPS**, **CPCLISP**. `(quit)`
-goes back to TI-OS's home screen, its RAM checked byte for byte.
+calculator on at its home screen. Then **APPS**, **CPCLISP**. `(quit)`,
+or 2ND QUIT as in any TI app, goes back to TI-OS's home screen, its RAM
+checked byte for byte.
 
 **Files** are TI-OS's AppVars, named as the file is without ".LSP":
 `(load "eliza")` loads the AppVar ELIZA. `tools/ti84/mk8xv.py` makes

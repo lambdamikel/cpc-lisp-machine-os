@@ -35,7 +35,8 @@
  * a breakpoint: C is the character). Lines starting with ! are the CPC
  * harness's actions, N frames (1/50 s, Lisp's clock: RS_FRAMES / 6) after
  * the line before them was typed: !type N text, !esc N, !press K N,
- * !shot N file (a .pgm). After the last line the next prompt ends it;
+ * !shot N file (a .pgm); and !key N 2ND+MODE, the calculator's own keys
+ * (the keys[] names), pressed in turn through Lisp's keyboard scan. After the last line the next prompt ends it;
  * (quit) ends it too (RS_QUITF). -t: the limit in calculator seconds.
  * -f: a variable sent to TI-OS before the app starts (send, below).
  *
@@ -425,7 +426,29 @@ static void paste(const char *t, int len, int record)
 	*ram(PA_LEN) = len;
 }
 
-struct action { unsigned at; int kind; char data[256]; };   /* 0 type, 1 shot */
+struct action { unsigned at; int kind; char data[256]; };   /* 0 type, 1 shot,
+							       2 keypad keys */
+
+/* press_keys: "2ND+MODE" -> each keypad key pressed 80 ms, let go 80 ms,
+ * in turn: the calculator's own keys, through Lisp's keyboard scan (not
+ * the paste buffer) */
+static void press_keys(const char *names)
+{
+	char buf[256], *tok, *save;
+	strncpy(buf, names, sizeof buf - 1);
+	buf[sizeof buf - 1] = 0;
+	for (tok = strtok_r(buf, "+", &save); tok; tok = strtok_r(NULL, "+", &save)) {
+		int k;
+		for (k = 0; keys[k].name && strcmp(keys[k].name, tok); k++)
+			;
+		if (!keys[k].name) {
+			fprintf(stderr, "ti84run: !key: no key %s\n", tok);
+			continue;
+		}
+		tilem_keypad_press_key(calc, keys[k].code); run_ms(80);
+		tilem_keypad_release_key(calc, keys[k].code); run_ms(80);
+	}
+}
 
 /* the CPC's key numbers (emu/repl.lua's !press) as the codes the keys give
    (tools/pcw/pcw.py's) */
@@ -520,6 +543,8 @@ static int lisp(const char *build, const char *file, double secs,
 		if (ntodo && todo[0].at <= frames() && pasted()) {
 			if (todo[0].kind == 1)
 				shot(todo[0].data);
+			else if (todo[0].kind == 2)
+				press_keys(todo[0].data);
 			else
 				paste(todo[0].data, strlen(todo[0].data), 0);
 			memmove(todo, todo + 1, --ntodo * sizeof *todo);
@@ -575,6 +600,10 @@ static int lisp(const char *build, const char *file, double secs,
 			}
 			else if (sscanf(lines[j], "!shot %d %255s", &nn, rest) == 2) {
 				a->kind = 1;
+				strcpy(a->data, rest);
+			}
+			else if (sscanf(lines[j], "!key %d %255s", &nn, rest) == 2) {
+				a->kind = 2;
 				strcpy(a->data, rest);
 			}
 			else if (sscanf(lines[j], "!press %255s %d", rest, &nn) == 2) {
