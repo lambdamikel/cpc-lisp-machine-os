@@ -69,11 +69,105 @@ tb_rd:
     jp f_fail
 
 ;; ---------------------------------------------------------------------------
-;; SOUND: none yet (the link port could click a tone). A sound is taken and
-;; forgotten, so (sound) and the tunes run on; the queues always free.
+;; SOUND: one voice, a square wave on the link port's two lines -- an
+;; earphone at the 2.5 mm jack hears it (RS_TONE, the resident part's: the
+;; timing loop runs in RAM). A sound is played as it is queued, for its
+;; duration; Lisp waits meanwhile, the clock goes on, ON ends the note. A
+;; volume of 0 (with no envelope) or a period of 0 is a rest. Envelopes,
+;; noise, the channels and their rendezvous are not heard: one bit cannot
+;; fade, nor play two notes. The queues are always free.
 
-;; SOUND QUEUE: HL = a sound -> carry: queued (and gone)
+    PVARS
+sq_end:     dw 0                ; the note's end (RS_FRAMES' low word)
+    PCODE
+
+;; SOUND QUEUE: HL = a sound, the firmware's nine bytes (channels,
+;; amplitude envelope, tone envelope, period, noise, volume, duration in
+;; 1/100 s) -> played; carry (queued)
 b_snd_queue:
+    push bc
+    push de
+    push hl
+    push ix
+    push hl
+    pop ix
+    ld e,(ix+7)                 ; the duration: 1/100 s, 0 for the
+    ld d,(ix+8)                 ;   envelope's (taken as 0.3 s here), a
+    bit 7,d                     ;   negative one as its size
+    jr z,.pos
+    xor a
+    sub e
+    ld e,a
+    ld a,0
+    sbc a,d
+    ld d,a
+.pos:
+    ld a,d
+    or e
+    jr nz,.dur
+    ld e,30
+.dur:
+    ld h,d
+    ld l,e
+    add hl,hl
+    add hl,de                   ; * 3: in 1/300 s
+    di
+    ld de,(RS_FRAMES)
+    ei
+    add hl,de
+    ld (sq_end),hl
+    ld c,(ix+3)                 ; the period: 12 bits
+    ld a,(ix+4)
+    and #0F
+    ld b,a
+    or c
+    jr z,.rest
+    ld a,(ix+6)                 ; a volume, or an envelope that makes one
+    or (ix+1)
+    jr z,.rest
+    ld h,b                      ; the interrupt and the loop's own steps
+    ld l,c                      ;   take some 2% of the time: the period
+    add hl,hl                   ;   less 1/64 and 1/256 of it makes up for
+    add hl,hl                   ;   it (measured in TilEm, ti84run's
+    ld a,h                      ;   TI84_LINKLOG: e4 at 323.7 Hz, now
+    ld h,0                      ;   within 0.3%)
+    ld l,a                      ; HL = BC / 64
+    ld a,b
+    add a,l
+    ld l,a
+    jr nc,.c
+    inc h                       ;   + BC / 256
+.c:
+    push hl
+    ld h,b
+    ld l,c
+    pop bc
+    or a
+    sbc hl,bc
+    ld b,h
+    ld c,l
+    ld hl,(sq_end)
+    ex de,hl                    ; DE = the end
+    ld ix,k_on
+    call RS_TONE
+    jr .done
+.rest:
+    halt
+    ld a,(k_on)
+    or a
+    jr nz,.done
+    di
+    ld hl,(RS_FRAMES)
+    ei
+    ld de,(sq_end)
+    or a
+    sbc hl,de
+    jp m,.rest
+.done:
+    pop ix
+    pop hl
+    pop de
+    pop bc
     scf
     ret
 ;; SOUND CHECK: A = a channel -> A = its state: four free places

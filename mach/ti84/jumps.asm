@@ -41,6 +41,9 @@ RS_EXIT     equ RS_SPEED+1      ; 2: the loader's way back to TI-OS (in the
 RS_USB      equ RS_EXIT+2       ; 2: TI-OS's USB masks, ports &57, &5B
 RS_SUM      equ RS_USB+2        ; 2: TI-OS's RAM (&80, &81) added up at the
                                 ;   start: (quit) checks its copy back
+RS_TONEON   equ RS_SUM+2        ; 1 while RS_TONE plays: no key scan
+RS_TONE     equ #B4FD           ; BC = a tone period, DE = the frame it ends
+                                ;   at, IX -> ON's flag: the link port's tone
 JB          equ #B500           ; the jumpblock, four bytes an entry
 MTAB        equ #C100           ; machine page A's table, a word an entry
 P_INIT      equ #C000           ; page A: its start (rs_boot calls it),

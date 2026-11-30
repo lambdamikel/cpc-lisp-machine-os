@@ -68,14 +68,17 @@ IM2_JP      equ #B8B8           ;   each &B8: the vector's jump
     dw 0                        ; RS_EXIT
     dw 0                        ; RS_USB
     dw 0                        ; RS_SUM
+    db 0                        ; RS_TONEON
 mf_hl:      dw 0                ; mfar's, while it finds the routine
 mf_prev:    db 0
 mf_tgt:     dw 0
 rx_page:    db 0                ; r_xfer's
 rx_prev:    db 0
-    assert $ <= JB
+    assert $ <= RS_TONE
 
-    defs JB-$,0
+    defs RS_TONE-$,0
+    jp r_tone                   ; RS_TONE
+    assert $ == JB
     include "jumptab.inc"
 
 ;; mfar: the jumpblock's way into a machine page (above)
@@ -198,6 +201,9 @@ r_int:
     inc hl
     ld (RS_FRAMES+2),hl
 .k:
+    ld a,(RS_TONEON)            ; a tone playing: no key scan (it would
+    or a                        ;   hold a half wave up 2000 T-states:
+    jr nz,.done                 ;   a buzz); RS_TONE reads ON itself
     ld hl,RS_TK
     dec (hl)
     jr nz,.done
@@ -269,6 +275,54 @@ rb_mark:
     jr c,.cmd
     ld a,c
     out (P_LCDCMD),a
+    ret
+
+;; RS_TONE: BC = a tone period (the AY's, as the CPC's sound gives it: a
+;; 1 MHz AY's, 62500/BC Hz), DE = the frame (RS_FRAMES' low word) the note
+;; ends at, IX -> any byte in RAM (the loop reads it to pass time) -> the
+;; link port's two lines toggled every half period till then, or till ON
+;; is pressed (port 4), then let go: a square wave for an earphone at the
+;; 2.5 mm jack. Half a period is BC * 120 T-states at 15 MHz -- the loop
+;; below is 120 exactly -- so it runs here, in RAM: flash's wait states
+;; would make every note flat. The interrupt counts the time meanwhile but
+;; scans no keys (RS_TONEON). AF, BC, HL lost.
+r_tone:
+    ld a,1
+    ld (RS_TONEON),a
+    ld h,3                      ; the lines' next state
+.half:
+    ld a,h
+    out (P_LINK),a
+    xor 3
+    ld h,a
+    push bc
+.w:
+    ld a,(ix+0)                 ; 19 x 4: time, nothing else
+    ld a,(ix+0)
+    ld a,(ix+0)
+    ld a,(ix+0)
+    nop                         ; 4 x 5
+    nop
+    nop
+    nop
+    nop
+    dec bc                      ; 6
+    ld a,b                      ; 4
+    or c                        ; 4
+    jp nz,.w                    ; 10: 120 in all
+    pop bc
+    in a,(P_INTST)
+    and 8
+    jr z,.end                   ; ON down
+    ld a,(RS_FRAMES)            ; the time up? (frames - end, its sign)
+    sub e
+    ld a,(RS_FRAMES+1)
+    sbc a,d
+    jp m,.half
+.end:
+    xor a
+    out (P_LINK),a
+    ld (RS_TONEON),a
     ret
 
 ;; RS_QUIT: back to TI-OS. From mode 1 to mode 0 without losing the code

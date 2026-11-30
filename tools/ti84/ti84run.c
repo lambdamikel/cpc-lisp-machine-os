@@ -268,6 +268,19 @@ static int bp_trace(TilemCalc *c, dword a, void *d)
 	return 0;
 }
 
+static FILE *linklog;            /* TI84_LINKLOG: port 0's writes, timed */
+static unsigned long long linkt;
+static dword linklast;
+static int bp_link(TilemCalc *c, dword a, void *d)
+{
+	dword now = c->z80.clock;
+	linkt += (dword)(now - linklast);
+	linklast = now;
+	fprintf(linklog, "%llu %d %d\n", linkt, c->z80.clockspeed,
+		c->z80.r.af.b.h);
+	return 0;
+}
+
 static int bp_hook(TilemCalc *c, dword a, void *d)
 {
 	hooked = 1;
@@ -358,6 +371,12 @@ static int lisp(const char *build, const char *file, double secs,
 		(APP_TOP - AP_PA) * 0x4000 + (t_out - 0xC000), 0xFFFFFFFF, bp_out, NULL);
 	tilem_z80_add_breakpoint(calc, TILEM_BREAK_MEM_EXEC, edhook, edhook,
 		0xFFFF, bp_hook, NULL);
+	if (getenv("TI84_LINKLOG")) {
+		linklog = fopen(getenv("TI84_LINKLOG"), "w");
+		linklast = calc->z80.clock;
+		tilem_z80_add_breakpoint(calc, TILEM_BREAK_PORT_WRITE, 0, 0,
+			0xFF, bp_link, NULL);
+	}
 	if (getenv("TI84_TRACE"))
 		tilem_z80_add_breakpoint(calc, TILEM_BREAK_MEM_EXEC, 0, 0xFFFF,
 			0xFFFF, bp_trace, NULL);
@@ -454,6 +473,8 @@ static int lisp(const char *build, const char *file, double secs,
 		}
 		i++;
 	}
+	if (linklog)
+		fclose(linklog);
 	if (shotfile)
 		shot(shotfile);
 	if (strcmp(why, "done"))
