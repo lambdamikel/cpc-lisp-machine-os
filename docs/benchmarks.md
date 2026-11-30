@@ -494,9 +494,10 @@ only). Ours are in bold.
 
 ## The ports compared
 
-The same Lisp runs on eleven machines and setups. How fast is each one,
-with the CPC 464 at 1.0? This was measured on 2026-11-22, in each
-port's own emulator, by the Lisp's own clock (*How it was measured*).
+The same Lisp runs on twelve machines and setups. How fast is each one,
+with the CPC 464 at 1.0? This was measured on 2026-11-22 (the TI-84 Plus
+on 2026-11-29), in each port's own emulator, by the Lisp's own clock
+(*How it was measured*).
 The benchmarks:
 
 * **`fib-i`, `tak-i`, `deriv-i`**, interpreted: `(fib 17)` twice,
@@ -528,6 +529,7 @@ included.
 | ZX Spectrum +2A + DivMMC | 0.71 | 0.57 | 0.68 | 0.81 | 0.82 | 0.69 | 0.56 | 1.42 | 0.63 | 0.71 | **0.73** |
 | MSX1 (HX-10) + mapper | 0.79 | 0.69 | 0.78 | 0.90 | 0.90 | 0.84 | 0.53 | 0.75 | 0.47 | 0.81 | **0.72** |
 | Amstrad PCW 8256 | 0.95 | 0.91 | 1.01 | 0.96 | 0.95 | 1.07 | 0.59 | 3.01 | 1.62 | 0.97 | **1.10** |
+| TI-84 Plus (48 KB) | 3.59 | 3.33 | 3.68 | 4.08 | 4.07 | 3.81 | 2.30 | 3.80 | 6.62 | 3.75 | **3.79** |
 
 The seconds:
 
@@ -544,6 +546,7 @@ The seconds:
 | ZX Spectrum +2A + DivMMC | 39.8 | 32.8 | 27.1 | 21.0 | 18.6 | 22.3 | 98.5 | 4.8 | 10.2 |
 | MSX1 (HX-10) + mapper | 35.7 | 26.8 | 23.3 | 18.9 | 16.9 | 18.2 | 104.2 | 9.1 | 13.5 |
 | Amstrad PCW 8256 | 29.6 | 20.5 | 18.1 | 17.7 | 15.8 | 14.3 | 94.0 | 2.3 | 4.0 |
+| TI-84 Plus (48 KB) | 7.8 | 5.6 | 5.0 | 4.2 | 3.7 | 4.0 | 23.9 | 1.8 | 1.0 |
 
 * **The CPCs run the Lisp at one speed.** The ROMs, the 512K's disc
   version and both FutureOS versions are within 4% of the 464. The
@@ -555,6 +558,11 @@ The seconds:
 * **The other machines follow their clocks and their heaps.** Each
   interpreted call conses, so a small heap means more collections.
   Compiled code conses less, and gains on the other machines.
+  * **The TI-84 Plus** (3.75, measured 2026-11-29 in TilEm, an emulated
+    48 KB calculator like Mike's): a Z80 at 15 MHz, and 3,059 cells.
+    TilEm keeps the flash's and the RAM's wait states as TI-OS sets them
+    (port &2E). Mike, on his calculator: "wow, it's fast compared to the
+    other platforms!!"
   * **The MSX** (0.81): a Z80 at 3.58 MHz with a wait state in every
     opcode fetch, and 2,899 cells.
   * **The PCW** (0.97, measured 2026-11-23 in ZEsarUX): 6,499 cells --
@@ -579,7 +587,9 @@ The seconds:
   * The Spectrum and the MSX do + - * / themselves, and `sin` and `cos`
     through the ROM's calculator or the Math-Pack: 0.56, 0.53.
   * The PCW has no ROM: the Spectrum's + - * / and series of our own
-    for the rest: 0.59.
+    for the rest: 0.59. The TI-84 Plus uses the same code at 15 MHz:
+    2.3. TI-OS's own maths is not called (its pages would have to be
+    mapped in, and it works in BCD).
   * The Model I uses the Level II ROM: 0.27.
 * **Text and lines are each port's own screen code.**
   * The TRS-80s write straight into their text RAM, three to four times
@@ -590,7 +600,8 @@ The seconds:
     3.0 (the rows scroll by the roller RAM), lines 1.6 (the byte and its
     bit stepped along, the block mapped only when the line moves into
     another).
-  * The Model I's lines are in 128 × 48 blocks, few to draw.
+  * The Model I's lines are in 128 × 48 blocks, few to draw. The
+    TI-84 Plus has 96 × 64 pixels: 6.6.
   * **FutureOS native draws lines at a fifth of the firmware's speed**:
     worth a look.
 

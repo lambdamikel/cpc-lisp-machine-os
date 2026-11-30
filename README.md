@@ -36,6 +36,14 @@ CP/M's file system, our own maths. So far in ZEsarUX and MiSTer's PCW core -- **
 tested on a real PCW** ([*On the Amstrad PCW*](#on-the-amstrad-pcw),
 below; screenshots [below](#screenshots)).
 
+**And a graphing calculator: the TI-84 Plus.** The same six images as a
+Flash app, started from TI-OS's APPS menu and back to its home screen
+with `(quit)`, nothing lost: 24 by 10 characters on its 96 by 64 pixels,
+graphics, one voice on the link port, TI-OS's AppVars as files. A Z80 at
+15 MHz makes it the fastest of the ports, the Lisp at 3.75 times the CPC
+464. It runs on a real TI-84 Plus ([*On the TI-84
+Plus*](#on-the-ti-84-plus), below).
+
     CPC Lisp 1.2.1
     A Lisp machine for the Amstrad CPC
     library ROMs 4 5 6 3
@@ -92,12 +100,18 @@ at the end says what is in each.
   characters, graphics on its 720 by 256, CP/M's discs through our own
   routines, a RAM disc in the blocks left -- in ZEsarUX and MiSTer's PCW
   core so far, not yet on a real PCW ([*On the Amstrad PCW*](#on-the-amstrad-pcw), below).
+* **The TI-84 Plus** graphing calculator, 48 or 128 KB, runs it as a
+  Flash app: the same six images in its flash pages, seen at &C000 one at
+  a time as the CPC's ROMs; 24 by 10 characters on 96 by 64 pixels,
+  TI-OS's AppVars as files, a RAM disc on a 128 KB one ([*On the TI-84
+  Plus*](#on-the-ti-84-plus), below).
 * **More Z80 machines are to come**, in this order: the NABU PC, the TA
   alphatronic PC and the Sharp MZ-700.
   Everything a machine provides is behind one interface
   ([`mach/README.md`](mach/README.md)); the CPC's is `mach/cpc/`, the
   TRS-80's `mach/trs80/`, the Model 4's `mach/trs80m4/`, the Spectrum's
-  `mach/spectrum/`, the MSX's `mach/msx/`, the PCW's `mach/pcw/`.
+  `mach/spectrum/`, the MSX's `mach/msx/`, the PCW's `mach/pcw/`, the
+  TI-84 Plus's `mach/ti84/`.
 
 ## Videos
 
@@ -600,6 +614,56 @@ beeper are still to be seen on one. ZEsarUX runs its PCW's Z80 at 3.49
 MHz, a real one at 4: the speeds measured there should be some 14%
 better on the machine.
 
+## On the TI-84 Plus
+
+The same Lisp -- the six images, the compiler included -- runs on a
+**TI-84 Plus** graphing calculator, as **a Flash app**: CPCLISP, in the
+APPS menu (`mach/ti84/`).
+
+    CPC Lisp 1.2.1
+    Lisp for the TI-84 Plus
+    library ROMs 1 2 3 4
+    3059 cells free
+
+**What it needs**: a TI-84 Plus with 48 or 128 KB of RAM (later ones
+have 48) and some 140 KB of free flash; a USB link cable. The Silver
+Edition should run it too, untried; not the TI-83 Plus or the CE.
+
+**Installing**: `cpclisp.8xk` (`MACH=ti84 tools/build.sh` makes it in
+`build/ti84/`), sent with TiLP or `tools/ti84/send.py` with the
+calculator on at its home screen. Then **APPS**, **CPCLISP**. `(quit)`
+goes back to TI-OS's home screen, its RAM checked byte for byte.
+
+**Files** are TI-OS's AppVars, named as the file is without ".LSP":
+`(load "eliza")` loads the AppVar ELIZA. `tools/ti84/mk8xv.py` makes
+them from files on a PC (`mk8xv.py -o out examples/*.lsp`: the classics
+and the Apfelmaennchen), archived; `(dir)` lists them. They are read --
+from the archive or from RAM -- **not written yet**: `save` and
+`compile-file` need TI-OS to make the AppVar, which needs Lisp's RAM put
+aside meanwhile, and a 48 KB calculator has nowhere to put it. A 128 KB
+one has the RAM disc `M:`, 64 KB, for everything.
+
+**How it works**: the 84 Plus's memory mode 1 shows RAM at &4000 and
+&8000 and any page -- flash or RAM -- at &C000: the CPC's layout, so the
+core and the libraries run unchanged there, one at a time, switched by
+one OUT. Lisp's RAM is TI-OS's own two pages; what TI-OS uses of them
+(its variables, the variable table, the stack: 16 KB at most, else it
+says how much to archive) is kept in a third while Lisp runs. The
+screen: 24 by 10 characters in a 4 by 6 font of our own, a pager that
+waits for a key before unread lines scroll away, graphics on the 96 by
+64 pixels. The keys are TI-OS's way: 2ND and ALPHA before the key, ON
+breaks, MODE is COPY. Sound: one voice, a square wave on the link port.
+Floats: our own (the PCW's). [`mach/ti84/README.md`](mach/ti84/README.md)
+has the key chart and the rest.
+
+**It runs on Mike's TI-84 Plus** (OS 2.55MP, 48 KB): the REPL, the
+demos, `(quit)` with nothing lost (Mike: "wow, it's fast compared to the
+other platforms!!"). **In TilEm** (`tools/ti84/ti84run`, TilEm 2.0's core
+headless, four of its bugs patched; it needs a TI-84 Plus ROM, which is
+TI's and not here) the regression tests pass, 36 of 36, and `(hwtest)`
+says 8 yes (6 with 48 KB); the pager, sound and files have run there
+only, so far.
+
 ## On a TRS-80
 
 The same Lisp -- the same six images, built from the same sources --
@@ -825,6 +889,12 @@ KB, in six 16 KB ROMs. It covers:
 * [`mach/msx/README.md`](mach/msx/README.md): the MSX1 with a memory
   mapper and MSX-DOS 2 or Nextor -- building, starting it, the memory,
   the screen, the keys, what works, openMSX
+* [`mach/pcw/README.md`](mach/pcw/README.md): the Amstrad PCW 8256 and
+  8512 -- the boot disc, the memory, the screen, the keys, what works,
+  ZEsarUX
+* [`mach/ti84/README.md`](mach/ti84/README.md): the TI-84 Plus -- the
+  app, installing it, files as AppVars, the memory, the screen, the
+  keys, sound, TilEm
 
 ### On the workbench
 

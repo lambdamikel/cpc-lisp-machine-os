@@ -1145,6 +1145,69 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     ZEsarUX's 1.77 (AY_MUL): tunes some seven semitones lower there; the
     real card's clock is unknown (John Elliott's guide has its joystick
     register only).
+* **The TI-84 Plus** (`mach/ti84/`, branch `ti84`, 2026-11-29; Mike:
+  "TI-84 Plus. Yes, I have the cable. Go ahead."; his runs OS 2.55MP,
+  boot 1.03, hardware 2, and has **48 KB**). Its README has the user's
+  side, the map and the steps. A nine-page Flash app (the loader page,
+  the six images, machine pages A and B), signed with key 0104 by
+  `tools/ti84/mkapp.py` (a Rabin signature as RabbitSign makes it; the
+  key file stays in ~/claude/ti84/src/rabbitsign/keys -- building
+  RabbitSign from source was refused by the auto-mode classifier: don't
+  retry), sent by `tools/ti84/send.py` (TiLP's libraries by ctypes).
+  Memory mode 1 gives the CPC's layout: the images at &C000, `src/` and
+  `lib/` unchanged. **Passed on Mike's calculator**: the REPL, the demos,
+  `(quit)` with TI-OS's RAM intact ("yes that worked"); the pager,
+  sound and files only in TilEm so far. Lessons:
+  * **Only RAM page &81 may run code** on the real calculator (TilEm let
+    every odd page: "RAM cleared" at once). Lisp's RAM is TI-OS's own
+    &80 (&4000) and &81 (&8000), the resident part at &B400.
+  * **48 KB units alias &82-&87 to one page** (`ramtest.asm` read `80 81
+    87 87 87 87 87 87`): the loader keeps only what TI-OS uses --
+    &8000-(FPS) and (OPS)-&FFFF, 16 KB at most -- in &82 with a sum,
+    tells 48 from 128 KB by writing &84 after &82, and gives `M:`
+    (&84-&87) to 128 KB only. `(quit)` compares the sum: a black bar and
+    a halt (port 3 = 8 keeps the LCD on) rather than a damaged TI-OS. The
+    sum must use no stack (SUMR/SUMTIOS macros: the stack's page is
+    being copied) and survive in I and A' (an `exx` clobbered it).
+  * TI-OS leaves the USB controller's interrupts on: Lisp masks them
+    (ports &57, &5B) and answers any that come (`r_usb`: &55, &56, &82,
+    &84, &86), and `(quit)` puts TI-OS's masks back -- a guess at the
+    first reset (it was the RAM page), kept. A bcall maps TI-OS's page at
+    &4000, so `_PutS` cannot read an app page's text.
+  * The machine pages are flash: their variables are declared in RAM
+    by `PVARS`/`PCODE` (firmware.asm, rasm's `nocode`), also around the
+    shared files' (fparith, fpfun, fppcw, rdisc) -- empty macros on the
+    PCW, Spectrum and MSX, which build byte for byte the same.
+  * **Files are AppVars, read from TI-OS's kept RAM**: the program table
+    runs down from progPtr (&9830) to pTemp (&982E), an entry downwards
+    type, T2, version, address low, high, page, name length, the name
+    reversed. Archived: the address is the flash entry's head -- &FC,
+    size, type, T2, version, address, page, name length, name: **ten
+    bytes and the name**, then the AppVar's size and data (nine read the
+    size's high byte as the low: 6739 bytes of &FF). **Read nothing
+    below an entry**: a 15-byte read at the table's last entry ran under
+    OPS, outside the kept copy, and hung (tv_look reads seven bytes,
+    then the name).
+  * **Text and graphics share the 96 x 64 screen**: the REPL's printing
+    scrolls a drawing, so a `test` on the next line reads another pixel
+    -- draw and test in one expression (the hwtest does).
+  * **TilEm 2.0's bugs**, patched by build-harness.sh: 16-bit ADC/SBC's
+    overflow in H, not P/V; `JP (HL)`, `JP (IX)`, `LD SP,HL` copying
+    32-bit pairs (the VM's dispatch reset the calculator); the RAM
+    execute mask; and no 48 KB model (`TI84_RAM48`, set at all: &82-&87
+    show &83). `ti84run --lisp` plays the PCW's harness protocol; `-f
+    X.8xv` sends a variable by TilEm's link emulation, TiLP's silent
+    protocol -- TI-OS does not ACK the EOT. `peek`/`flash` dump RAM and
+    flash. It needs Mike's ROM dump (~/claude/ti84/ti84p.rom: TI's, never
+    commit; Ubuntu's libticalcs has the dumpers stripped -- tilibs'
+    rom84p.h was sent as a program).
+  * Replacing the app makes the calculator delete the old one and tidy
+    its flash longer than the link waits: 60 s timeouts and retries;
+    "Garbage collect?" must be answered Yes on the calculator. Deleting
+    apps over USB timed out: Mike did it there (2ND MEM, Reset, Apps).
+  * Sound: one square wave on the link port (`r_tone`, timed by the CPU;
+    the key scan off while a note plays: 2% flat with it).
+  * 24 columns: fixed text is 23 characters a line at most.
 * **Pocket Lisp** (`pocket/`, 2026-11-19; Mike: "pocket lisp ... a
   board with microcontroller and oled and keys", then colour and a
   bigger screen, the RP2350 chosen; the proposal is a private artifact,
