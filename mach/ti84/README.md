@@ -79,7 +79,23 @@ were marked deleted): the send timed out (error 4) until Mike answered
 Yes. TI-OS writes 6 to port 4 (its timer
 speed); a read of port 4 gives the interrupt status instead.
 
-## Step 3: CPC Lisp runs (2026-11-29) -- in TilEm
+## Step 3: CPC Lisp runs (2026-11-29) -- in TilEm, and boots on Mike's calculator
+
+**On the real calculator** the first version reset it at once ("RAM
+cleared"). Its resident part ran in RAM page &83, and the hardware lets
+code run only in &81. TilEm folds RAM onto 32 KB for that check and let
+every odd page run code. The probe had not caught it: its copy of the
+code in &83 was the same as the one in &81, so it ran either way. Now
+Lisp's RAM is TI-OS's own &80 and &81:
+- the loader copies TI-OS's &80 into &82 and &81 into &84;
+- `(quit)` copies them back;
+- &83 is left alone, because TI-OS keeps data there;
+- `M:` is &85-&87, 48 KB.
+
+TilEm is made as strict as the calculator (`build-harness.sh`). Lisp
+switches USB interrupts off while it runs (TI-OS leaves them on) and
+answers any that come. That version booted on Mike's TI-84 Plus
+(2026-11-29: "it boots!").
 
 `MACH=ti84 tools/build.sh` makes `build/ti84/cpclisp.8xk`. It is a
 nine-page app of 136 KB:
