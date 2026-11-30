@@ -1,8 +1,9 @@
 # CPC Lisp on the TI-84 Plus
 
 *Runs on Mike's TI-84 Plus (OS 2.55MP, 48 KB of RAM): the REPL, the
-demos, the classics and ELIZA from AppVars, `(hwtest)` 6 yes (all a 48
-KB calculator has), `(quit)` back to TI-OS with nothing lost. In TilEm,
+demos, the classics and ELIZA from AppVars, `(dir)`, the pager, the
+function editor, ON breaking a program, `(hwtest)` 6 yes (all a 48 KB
+calculator has), 2ND QUIT and `(quit)` back to TI-OS with nothing lost. In TilEm,
 an emulated TI-84 Plus with 128 or 48 KB: the regression tests, 36 of 36
 (20 as the CPC prints them, 16 with the TI's own expectations), and the
 hardware test, 8 yes (6 with 48 KB, which has no RAM disc). Sound has
@@ -259,5 +260,6 @@ Each step on Mike's calculator after TilEm:
 7. **Files**: AppVars, read from the kept RAM and from flash.
 
 Then on Mike's calculator: the files, ELIZA, `(hwtest)` 6 yes -- after
-an "out of string space" when it came after ELIZA. Sound has run only
+an "out of string space" when it came after ELIZA --, 2ND QUIT, ON, the
+pager, `(dir)`, the function editor ("all works well"). Sound has run only
 in TilEm (no earphone adapter for the link port).

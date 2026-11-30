@@ -658,8 +658,8 @@ Floats: our own (the PCW's). [`mach/ti84/README.md`](mach/ti84/README.md)
 has the key chart and the rest.
 
 **It runs on Mike's TI-84 Plus** (OS 2.55MP, 48 KB): the REPL, the
-demos, the classics and ELIZA from AppVars, `(hwtest)` 6 yes, `(quit)`
-with nothing lost (Mike: "wow, it's fast compared to the other
+demos, the classics and ELIZA from AppVars, the pager, the function
+editor, `(hwtest)` 6 yes, 2ND QUIT and `(quit)` with nothing lost (Mike: "wow, it's fast compared to the other
 platforms!!"). **In TilEm** (`tools/ti84/ti84run`, TilEm 2.0's core
 headless, four of its bugs patched; it needs a TI-84 Plus ROM, which is
 TI's and not here) the regression tests pass, 36 of 36, and `(hwtest)`

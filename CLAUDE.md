@@ -1157,8 +1157,9 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   Memory mode 1 gives the CPC's layout: the images at &C000, `src/` and
   `lib/` unchanged. **Passed on Mike's calculator**: the REPL, the demos,
   `(quit)` with TI-OS's RAM intact ("yes that worked"), the classics and
-  ELIZA from archived AppVars, `(hwtest)` 6 yes (2026-11-29, build with
-  2ND QUIT); sound only in TilEm (he has no adapter for the link port).
+  ELIZA from archived AppVars, `(hwtest)` 6 yes, 2ND QUIT, ON, the pager,
+  `(dir)`, the function editor (2026-11-29: "all works well"); sound only
+  in TilEm (he has no adapter for the link port).
   **Run `(hwtest)` first**: after ELIZA a 48 KB calculator's string
   space (4.4 KB at start, 2.3 after ELIZA) is too little for its lazy
   load -- "out of string space", and on the calculator a seeming hang;
