@@ -8,8 +8,9 @@
 ;; (as ports 5-7 name them). &0000-&3FFF is always flash page 0, TI-OS's.
 ;; In memory mode 1 (port 4 bit 0), which Lisp runs in:
 ;;   &4000 port 6's page with bit 0 clear, &8000 with bit 0 set -- RAM
-;;         &80 and &81, TI-OS's own, Lisp's while it runs (TI-OS's kept in
-;;         &82 and &84 meanwhile: the loader copies them there and back);
+;;         &80 and &81, TI-OS's own, Lisp's while it runs (what TI-OS uses
+;;         of them kept in &82 meanwhile: the loader copies it there and
+;;         back);
 ;;   &C000 port 7's page: one of the six images, a machine page while one
 ;;         of its routines runs, or a RAM page for a moment (RS_XFER).
 ;; In mode 0, TI-OS's: &4000 port 6, &8000 port 7, &C000 port 5 (RAM).
@@ -19,7 +20,17 @@
 ;; &81 and the resident part is in &81. Flash pages &08 up to below the
 ;; lowest app may not run code either (ports &22, &23); an app's own pages
 ;; may. TI-OS keeps data of its own in &83 (its block copies, an LCD
-;; buffer): never touched.
+;; buffer).
+;;
+;; HOW MUCH RAM: the first TI-84 Plus have 128 KB, pages &80-&87; later
+;; ones (Mike's) 48 KB: &80, &81 and one more, which every number from &82
+;; to &87 shows (tools: mach/ti84/ramtest.asm read "80 81 87 87 87 87 87
+;; 87" there). So TI-OS's 32 KB cannot be put aside whole: the loader keeps
+;; what TI-OS uses of it -- &8000 to (FPS), its system area and the
+;; user's variables, and (OPS) to &FFFF, the variable table and the stack
+;; -- in &82 (16 KB at most: more, and it says what to archive and goes
+;; back), and the RAM disc is there only with 128 KB (&84-&87; TI-OS's &83
+;; left alone).
 P_LINK      equ #00
 P_KEYS      equ #01             ; write a group mask (0 bits), read its keys
 P_INTMASK   equ #03             ; the interrupts on: bit 0 ON, 1 timer 1,
@@ -54,10 +65,11 @@ TICKHZ      equ 512             ; our interrupts a second
 RAM_LO      equ #80             ; Lisp's RAM: at &4000 (and &81 at &8000);
 RAM_HI      equ #81             ;   TI-OS's in mode 0 (&81 at &8000, &80 at
                                 ;   &C000: port 5 = 0)
-SAVE_LO     equ #82             ; TI-OS's &80 while Lisp runs
-SAVE_HI     equ #84             ;   and its &81
-RD_PAGE0    equ #85             ; the RAM disc's: &85-&87, 48 KB
-RD_BLOCKS   equ 3
+SAVE_PG     equ #82             ; what TI-OS uses of &80, &81 while Lisp runs
+RD_PAGE0    equ #84             ; the RAM disc's, with 128 KB: &84-&87
+RD_BLOCKS   equ 4
+TIOS_FPS    equ #9824           ; TI-OS's: the top of the user's variables,
+TIOS_OPS    equ #9828           ;   the bottom of the variable table
 WINDOW      equ #C000           ; where RS_XFER shows a RAM page
 
 ;; THE APP'S PAGES, from its first (page 0: the header, the loader, the

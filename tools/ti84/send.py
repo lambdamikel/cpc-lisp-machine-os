@@ -36,7 +36,8 @@ def connect():
     cal.ticalcs_library_init()
     cable = cab.ticables_handle_new(CABLE_USB, PORT_1)
     calc = cal.ticalcs_handle_new(CALC_TI84P_USB)
-    cab.ticables_options_set_timeout(cable, 50)     # 5 s
+    cab.ticables_options_set_timeout(cable, 600)    # 60 s: replacing an app
+    # makes the calculator delete the old one and tidy its flash first
     return cal, calc, cable
 
 

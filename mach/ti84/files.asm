@@ -127,8 +127,11 @@ b_m_delete:
     call rd_is                  ; on M:?
     pop de
     pop bc
-    jp z,rd_del
-    jp f_fail
+    jp nz,f_fail
+    ld a,(RS_RDN)               ; (no RAM disc with 48 KB)
+    or a
+    jp z,f_fail
+    jp rd_del
 
 ;; FILE_CAT: DE = a buffer -> TI-OS's files are not there yet: said so
 b_file_cat:

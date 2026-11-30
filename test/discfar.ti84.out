@@ -52,7 +52,7 @@ TABLE   .FAR   2K
 BYTES   .FAR  40K
 CHARS   .FAR   1K
 
-5K free
+21K free
 
 NIL
 LISP> (save "m:other")
@@ -83,7 +83,7 @@ BYTES   .FAR  40K
 CHARS   .FAR   1K
 OTHER   .LSP   1K
 
-7K free
+23K free
 
 NIL
 LISP> 

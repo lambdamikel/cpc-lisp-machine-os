@@ -40,6 +40,7 @@
 #include "scancodes.h"
 
 static TilemCalc *calc;
+extern int tilem_ram48;         /* build-harness.sh's patch: 48 KB */
 
 /* The services TilEm's core expects of its host (the GUI has them in
    gui/; plain C here). */
@@ -492,6 +493,8 @@ int main(int argc, char **argv)
 			else
 				file = argv[k];
 		}
+		if (getenv("TI84_RAM48"))
+			tilem_ram48 = 1;
 		const char *rom = getenv("TI84_ROM");
 		char rp[1024];
 		if (!rom) {
@@ -513,6 +516,8 @@ int main(int argc, char **argv)
 	}
 	if (getenv("TI84_VERBOSE"))
 		quiet = 0;
+	if (getenv("TI84_RAM48"))
+		tilem_ram48 = 1;
 	calc = tilem_calc_new(TILEM_CALC_TI84P);
 	FILE *rom = fopen(argv[1], "rb");
 	if (!rom) { perror(argv[1]); return 2; }

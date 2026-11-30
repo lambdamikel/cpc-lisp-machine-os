@@ -38,6 +38,29 @@ if grep -q '0x7C00;' "$SRC/emu/x4/x4_init.c"; then
     sed -i 's/(0x8000 << t) - 0x400;/(0x20000 << t) - 0x400;/' "$SRC/emu/x4/x4_io.c"
     rm -f "$LIB/libtilemcore.a"
 fi
+# A later TI-84 Plus (Mike's) has 48 KB: &80, &81 and one page more,
+# which every number from &82 to &87 shows. TilEm has 128 KB; with
+# tilem_ram48 set (ti84run: TI84_RAM48=1) &82-&87 all show &83.
+if ! grep -q 'tilem_ram48' "$SRC/emu/x4/x4_io.c"; then
+    python3 - "$SRC/emu/x4/x4_io.c" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace("static void setup_mapping(TilemCalc* calc)\n{",
+    "int tilem_ram48;\n\nstatic void setup_mapping(TilemCalc* calc)\n{", 1)
+s = s.replace("""		calc->mempagemap[3] = pageC;
+	}
+}""", """		calc->mempagemap[3] = pageC;
+	}
+	if (tilem_ram48)
+		for (int i = 1; i < 4; i++)
+			if (calc->mempagemap[i] >= 0x42 && calc->mempagemap[i] <= 0x47)
+				calc->mempagemap[i] = 0x43;
+}""", 1)
+open(p, "w").write(s)
+PY
+    rm -f "$LIB/libtilemcore.a"
+fi
 if [ ! -f "$LIB/libtilemcore.a" ]; then
     mkdir -p "$LIB"
     cat > "$SRC/config.h" <<'EOF'

@@ -32,6 +32,42 @@ b_tick:
     include "files.asm"
     include "rdisc.asm"
 
+;; the RAM disc only with 128 KB (RS_RDN: the loader's): a TI-84 Plus
+;; with 48 KB has no page to spare, and M: is not there -- its files do
+;; not open, (dir "m:") says so
+tb_rdin:
+    call tb_rd
+    jp b_m_rdin
+tb_rdout:
+    call tb_rd
+    jp b_m_rdout
+tb_rdcat:
+    ld a,(RS_RDN)
+    or a
+    jp nz,b_m_rdcat
+    push hl
+    ld hl,tb_m_none
+.l:
+    ld a,(hl)
+    or a
+    jr z,.x
+    call JB+4*J_CON_PUTC
+    inc hl
+    jr .l
+.x:
+    pop hl
+    scf
+    ret
+tb_m_none:  db "No RAM disc: M: needs",13,10,"a 128 KB TI-84 Plus",13,10,0
+;; tb_rd: return to the caller's caller with "failed" if there is no RAM
+;; disc. All but AF kept.
+tb_rd:
+    ld a,(RS_RDN)
+    or a
+    ret nz
+    pop af                      ; (the call's return)
+    jp f_fail
+
 ;; ---------------------------------------------------------------------------
 ;; SOUND: none yet (the link port could click a tone). A sound is taken and
 ;; forgotten, so (sound) and the tunes run on; the queues always free.
@@ -104,9 +140,9 @@ m_fp_sin        equ b_fp_sin-#4000
 m_fp_cos        equ b_fp_cos-#4000
 m_fp_tan        equ b_fp_tan-#4000
 m_fp_atn        equ b_fp_atn-#4000
-m_m_rdin        equ b_m_rdin-#4000
-m_m_rdout       equ b_m_rdout-#4000
-m_m_rdcat       equ b_m_rdcat-#4000
+m_m_rdin        equ tb_rdin-#4000
+m_m_rdout       equ tb_rdout-#4000
+m_m_rdcat       equ tb_rdcat-#4000
 m_m_delete      equ b_m_delete-#4000
 m_m_drive       equ b_m_drive-#4000
 m_snd_queue     equ b_snd_queue-#4000

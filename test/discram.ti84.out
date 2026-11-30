@@ -3,7 +3,7 @@ LISP> (dir "m:")
 Drive M:
 
 
-47K free
+63K free
 
 NIL
 LISP> (defun sq (x) (* x x))
@@ -23,7 +23,7 @@ Drive M:
 ONE     .LSP   1K
 TWO     .LSP   1K
 
-46K free
+62K free
 
 NIL
 LISP> (fmakunbound 'sq)
@@ -49,7 +49,7 @@ Drive M:
 ONE     .LSP   1K
 TWO     .LSP   1K
 
-46K free
+62K free
 
 NIL
 LISP> (fmakunbound 'cube)
@@ -88,7 +88,7 @@ Drive M:
 
 ONE     .LSP   1K
 
-46K free
+62K free
 
 NIL
 LISP> (delete-file "m:b1")
@@ -109,7 +109,7 @@ Drive M:
 
 ONE     .LSP   1K
 
-46K free
+62K free
 
 NIL
 LISP> (save "disc" 'sq)
