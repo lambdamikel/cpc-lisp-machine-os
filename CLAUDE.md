@@ -1237,6 +1237,9 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     an app finds. `ti84run`: after `(quit)`, `!tios CMD` runs script
     commands in TI-OS, `!lisp` starts Lisp again (wait for the loader:
     the old RS_QUITF is still in RAM until it copies the resident part).
+    **Passed on Mike's calculator** the same evening: `(hwtest)` 7 yes;
+    MINE saved, listed by TI-OS (39), archived there, loaded again from
+    flash ("all worked! great!").
 * **Pocket Lisp** (`pocket/`, 2026-11-19; Mike: "pocket lisp ... a
   board with microcontroller and oled and keys", then colour and a
   bigger screen, the RP2350 chosen; the proposal is a private artifact,

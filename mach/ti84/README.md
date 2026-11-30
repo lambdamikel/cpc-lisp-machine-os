@@ -2,12 +2,13 @@
 
 *Runs on Mike's TI-84 Plus (OS 2.55MP, 48 KB of RAM): the REPL, the
 demos, the classics and ELIZA from AppVars, `(dir)`, the pager, the
-function editor, ON breaking a program, `(hwtest)` 6 yes (all a 48 KB
-calculator had then), 2ND QUIT and `(quit)` back to TI-OS with nothing
+function editor, ON breaking a program, saving files (TI-OS lists what
+Lisp wrote, archives it, Lisp reads it back), `(hwtest)` 7 yes (all a 48
+KB calculator has), 2ND QUIT and `(quit)` back to TI-OS with nothing
 lost. In TilEm, an emulated TI-84 Plus with 128 or 48 KB: the regression
 tests, 43 of 43 (22 as the CPC prints them, 21 with the TI's own
 expectations), and the hardware test, 9 yes (7 with 48 KB, which has no
-RAM disc). Saving files and sound have run in TilEm only.* The same Lisp as on
+RAM disc). Sound has run in TilEm only.* The same Lisp as on
 the CPC -- the six images built from the same sources, the compiler
 included -- as **a Flash app**, CPCLISP, started from TI-OS's APPS menu.
 It is the fastest of the ports: a Z80 at 15 MHz, the Lisp at 3.75 times
@@ -199,7 +200,7 @@ start Lisp, and **first of all** `(load "hwtest")` and `(hwtest)`. Each
 check says yes or NO: cells, the compiler, an AppVar, lazy loading from
 it, saving (HWTEMP, deleted again), the RAM disc and far arrays (128 KB
 only), floats, the LCD's pixels. TilEm: 9 yes with 128 KB, 7 with 48;
-**Mike's calculator: 6 yes** (2026-11-29, before saving was there). Run after the classics and ELIZA, it said "out of string
+**Mike's calculator: 7 yes** (2026-11-29). Run after the classics and ELIZA, it said "out of string
 space" at lazy loading: a 48 KB calculator starts with some 4.4 KB of
 strings, ELIZA leaves 2.3, the test's lazy load needs more.
 
@@ -278,7 +279,9 @@ Each step on Mike's calculator after TilEm:
    itself: after `(quit)` its memory menu lists the file at the right
    size, archiving it there works, and the next Lisp reads it from
    flash; saved and deleted again, TI-OS's pointers are byte for byte
-   what they were.
+   what they were. On Mike's calculator the same evening: `(hwtest)` 7
+   yes, then a file saved, listed in TI-OS's memory menu (39 bytes),
+   archived there, and loaded again by Lisp from flash ("all worked!").
 
 Then on Mike's calculator: the files, ELIZA, `(hwtest)` 6 yes -- after
 an "out of string space" when it came after ELIZA --, 2ND QUIT, ON, the
