@@ -67,6 +67,7 @@ IM2_JP      equ #B8B8           ;   each &B8: the vector's jump
     db 0                        ; RS_SPEED
     dw 0                        ; RS_EXIT
     dw 0                        ; RS_USB
+    dw 0                        ; RS_SUM
 mf_hl:      dw 0                ; mfar's, while it finds the routine
 mf_prev:    db 0
 mf_tgt:     dw 0

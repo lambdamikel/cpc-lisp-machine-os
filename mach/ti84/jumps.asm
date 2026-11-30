@@ -39,6 +39,8 @@ RS_SPEED    equ RS_APP+1        ; TI-OS's CPU speed (port &20)
 RS_EXIT     equ RS_SPEED+1      ; 2: the loader's way back to TI-OS (in the
                                 ;   app's first page, seen at &4000)
 RS_USB      equ RS_EXIT+2       ; 2: TI-OS's USB masks, ports &57, &5B
+RS_SUM      equ RS_USB+2        ; 2: TI-OS's RAM (&80, &81) added up at the
+                                ;   start: (quit) checks its copy back
 JB          equ #B500           ; the jumpblock, four bytes an entry
 MTAB        equ #C100           ; machine page A's table, a word an entry
 P_INIT      equ #C000           ; page A: its start (rs_boot calls it),

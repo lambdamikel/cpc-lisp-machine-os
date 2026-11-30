@@ -18,6 +18,26 @@
     include "memmap.asm"
     include "tios.asm"
 
+;; SUM32K: HL = the bytes of &8000-&FFFF added up. AF, BC, DE lost; no
+;; stack used.
+macro SUM32K
+    ld hl,0
+    ld de,#8000
+    ld bc,#8000
+@l:
+    ld a,(de)
+    add a,l
+    ld l,a
+    jr nc,@n
+    inc h
+@n:
+    inc de
+    dec bc
+    ld a,b
+    or c
+    jr nz,@l
+mend
+
     org #4000
     db #80,#0F, 0,0,0,0             ; the app's length (mkapp.py's)
     db #80,#12, #01,#04             ; key 0104: freeware
@@ -35,20 +55,11 @@
     assert $ == #4080
 ld_start:
     di
-    ld hl,0
-    add hl,sp
-    push hl
-    pop ix                          ; IX = TI-OS's stack pointer
-    in a,(P_SPEED)
-    and 3
-    ld b,a                          ; its speed
-    in a,(P_MAPA)
-    ld c,a                          ; this page: the app's first
-    in a,(P_USBLMASK)
-    ld d,a                          ; its USB masks
-    in a,(P_USBPIE)
-    ld e,a
-    exx                             ; (kept there through the copies)
+    call ld_sum                     ; TI-OS's RAM added up (no stack used
+    ld a,h                          ;   until it is put back: the sum is
+    ld i,a                          ;   kept in I and A')
+    ld a,l
+    ex af,af'
     ld a,SAVE_HI and 7              ; TI-OS's &81 into &84 (at &C000)
     out (P_RAMC),a
     ld hl,#8000
@@ -69,19 +80,26 @@ ld_start:
     ld de,RESIDENT
     ld bc,res_len
     ldir
-    exx
-    ld a,c
-    ld (RS_APP),a
-    ld a,b
-    ld (RS_SPEED),a
-    ld a,d
-    ld (RS_USB),a
-    ld a,e
-    ld (RS_USB+1),a
-    ld (RS_OSSP),ix
+    ld a,i
+    ld (RS_SUM+1),a
+    ex af,af'
+    ld (RS_SUM),a
+    ld hl,0                         ; TI-OS's state, read after the copies
+    add hl,sp                       ;   (nothing in them changed it)
+    ld (RS_OSSP),hl
     ld (RS_OSIY),iy
+    in a,(P_SPEED)
+    and 3
+    ld (RS_SPEED),a
+    in a,(P_USBLMASK)
+    ld (RS_USB),a
+    in a,(P_USBPIE)
+    ld (RS_USB+1),a
     ld hl,ld_exit
     ld (RS_EXIT),hl
+    in a,(P_MAPA)
+    ld (RS_APP),a                   ; this page: the app's first
+    ld c,a
     ld a,c                          ; the pages below this one: the six
     ld hl,RS_SEGS                   ;   images (banks 0-5), page A, page B
     ld b,8
@@ -104,9 +122,9 @@ ld_start:
 
 ;; ld_exit: from RS_QUIT, interrupts off, in mode 0: this page at &4000,
 ;; Lisp's &81 at &8000 and &80 at &C000. TI-OS's notes into registers,
-;; its RAM copied back (&84 into &81, &82 into &80), then its stack, IY,
-;; speed, USB masks, interrupt; the LCD as TI-OS drives it; the home
-;; screen.
+;; its RAM copied back (&84 into &81, &82 into &80) and checked against
+;; the sum taken at the start, then its stack, IY, speed, USB masks,
+;; interrupt; the LCD as TI-OS drives it; the home screen.
 ld_exit:
     ld ix,(RS_OSSP)
     ld iy,(RS_OSIY)
@@ -116,6 +134,7 @@ ld_exit:
     ld c,a
     ld a,(RS_USB+1)
     ld d,a
+    ld hl,(RS_SUM)
     exx                             ; (kept there through the copies)
     ld a,SAVE_HI and 7              ; &84 (at &C000) into &81
     out (P_RAMC),a
@@ -133,8 +152,16 @@ ld_exit:
     ldir
     ld a,RAM_HI
     out (P_MAPC),a                  ; TI-OS's &81 at &8000
+    SUM32K                          ; is it what it was? (no call: the
+    ld sp,ix                        ;   stack is in the RAM just put back)
     exx
-    ld sp,ix
+    push hl                         ; (the sum at the start)
+    exx
+    pop de
+    or a
+    sbc hl,de
+    exx
+    jr nz,ld_bad
     ld a,b
     out (P_SPEED),a
     ld a,c
@@ -155,6 +182,48 @@ ld_exit:
     ei
     bcall _ClrLCDFull
     bjump _JForceCmdNoChar
+
+;; ld_bad: TI-OS's RAM did not come back as it was: rather than hand it
+;; to TI-OS, a black bar across the top of the screen, and a halt (a
+;; battery out and in starts the calculator afresh)
+ld_bad:
+    call lcd_wait
+    ld a,LCD_8BIT
+    out (P_LCDCMD),a
+    call lcd_wait
+    ld a,LCD_YINC
+    out (P_LCDCMD),a
+    ld c,0
+.r:
+    call lcd_wait
+    ld a,LCD_ROW
+    add a,c
+    out (P_LCDCMD),a
+    call lcd_wait
+    ld a,LCD_COL
+    out (P_LCDCMD),a
+    ld b,12
+.b:
+    call lcd_wait
+    ld a,#FF
+    out (P_LCDDAT),a
+    djnz .b
+    inc c
+    ld a,c
+    cp 8
+    jr c,.r
+    di
+    ld a,#08                        ; no interrupts, but bit 3: a halt
+    out (P_INTMASK),a               ;   keeps the screen on
+    halt
+
+;; ld_sum: -> HL = TI-OS's RAM added up, the bytes of &8000-&FFFF (mode 0:
+;; &81 and &80). AF, BC, DE lost. (At the start its call pushes onto
+;; TI-OS's stack before the sum: the copy keeps that, and the sum after
+;; the copy back -- inline, nothing pushed -- sees the same bytes.)
+ld_sum:
+    SUM32K
+    ret
 
 lcd_wait:
     in a,(P_LCDCMD)

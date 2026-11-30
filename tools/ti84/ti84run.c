@@ -15,6 +15,7 @@
  *   text             the LCD to stdout as # and . (64 lines)
  *   regs             PC, SP and the ports' pages
  *   hw               the emulated hardware's registers (TilEm's names)
+ *   poke PAGE OFF V  a byte of RAM page PAGE (0-7; hex), at OFF (hex)
  *
  *   ti84run --lisp BUILD [-t SECS] [-S SHOT.pgm] [-v] FILE.lsp
  *
@@ -549,6 +550,12 @@ int main(int argc, char **argv)
 			printf("PC=%04X SP=%04X\n",
 			       (unsigned) calc->z80.r.pc.w.l,
 			       (unsigned) calc->z80.r.sp.w.l);
+		else if (!strcmp(cmd, "poke")) {
+			unsigned pg, off, v;
+			if (sscanf(line, "%*s %x %x %x", &pg, &off, &v) == 3)
+				calc->mem[calc->hw.romsize + (pg & 7) * 0x4000
+					  + (off & 0x3FFF)] = v;
+		}
 		else if (!strcmp(cmd, "hw")) {
 			for (int i = 0; i < calc->hw.nhwregs; i++)
 				printf("%s=%X%s", calc->hw.hwregnames[i],
