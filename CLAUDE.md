@@ -1184,7 +1184,11 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     transfer; and **a disc failure says itself** (fd_err: "Drive A:
     write fail, track 31 sector 7 (40 10 00)", "disc missing", "disc is
     write protected"). ZEsarUX's pcw_boot.rom is the real boot program
-    (275 bytes) -- read it for what the PCW leaves set.
+    (275 bytes) -- read it for what the PCW leaves set. **Passed on
+    Mike's 8256** (2026-12-16, build 31199, now `discs/pcw/cpclisp-pcw.dsk`):
+    `(hwtest)` 10 yes. The 1.3 release's PCW disc has both motor faults.
+    Check 3's "HWTEST  .TMP not found" is probe-file after the delete
+    (AMSDOS's message on the CPC; Mike asked) -- expected.
     ZEsarUX lost libSDL-1.2 in an OS upgrade the same day: Ubuntu's
     libsdl1.2debian is unpacked in ~/claude/spectrum/zesarux/lib, which
     zx.py and pcw.py put on LD_LIBRARY_PATH.

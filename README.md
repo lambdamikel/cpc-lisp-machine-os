@@ -33,8 +33,8 @@ Philips VG-8020 ([*On the MSX*](#on-the-msx), below, with photos; screenshots
 boots it from a disc of its own, no CP/M and no ROM: 90 by 32 characters
 on its green screen, graphics on its 720 by 256, our own disc routines on
 CP/M's file system, our own maths. In ZEsarUX, MiSTer's PCW core and
-**on a real PCW 8256** (2026-12-15: it boots and runs, `(hwtest)` 9 of 10
--- writing to a real disc does not work yet) ([*On the Amstrad PCW*](#on-the-amstrad-pcw),
+**on a real PCW 8256** (2026-12-16: `(hwtest)` 10 yes, from a 3" disc)
+([*On the Amstrad PCW*](#on-the-amstrad-pcw),
 below; screenshots [below](#screenshots)).
 
 **And a graphing calculator: the TI-84 Plus.** The same six images as a
@@ -101,8 +101,7 @@ at the end says what is in each.
   serves one well: the same six images in its 16 KB blocks; 90 by 32
   characters, graphics on its 720 by 256, CP/M's discs through our own
   routines, a RAM disc in the blocks left -- in ZEsarUX, MiSTer's PCW
-  core and on a real PCW 8256, where writing to the disc does not work
-  yet ([*On the Amstrad PCW*](#on-the-amstrad-pcw), below).
+  core and on a real PCW 8256 ([*On the Amstrad PCW*](#on-the-amstrad-pcw), below).
 * **The TI-84 Plus** graphing calculator, 48 or 128 KB, runs it as a
   Flash app: the same six images in its flash pages, seen at &C000 one at
   a time as the CPC's ROMs; 24 by 10 characters on 96 by 64 pixels,
@@ -144,7 +143,7 @@ the demo disc ([`examples/apfel.lsp`](examples/apfel.lsp)) -- the same
 program on each:
 
 <table>
-<tr><td align="center" valign="top"><img src="docs/images/cpc-apfel.png" width="152" alt="(apfel) on the CPC: mode 2, compiled"><br><code>(apfel)</code> on the CPC: mode 2, compiled</td><td align="center" valign="top"><img src="docs/images/zx-apfel.png" width="152" alt="(apfel) on the ZX Spectrum: 256 by 192, compiled"><br><code>(apfel)</code> on the ZX Spectrum: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/msx-apfel.png" width="152" alt="(apfel) on the MSX: 256 by 192, compiled"><br><code>(apfel)</code> on the MSX: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/m4-apfel.png" width="152" alt="(apfel) on the TRS-80 Model 4: the high-resolution board"><br><code>(apfel)</code> on the TRS-80 Model 4: the high-resolution board</td><td align="center" valign="top"><img src="docs/images/trs80-apfel.png" width="152" alt="(apfel) on the TRS-80 Model I: in the 2 x 3 blocks"><br><code>(apfel)</code> on the TRS-80 Model I: in the 2 x 3 blocks</td><td align="center" valign="top"><img src="docs/images/pcw-apfel.png" width="152" alt="(apfel) on the Amstrad PCW: 640 by 256, one colour, compiled"><br><code>(apfel)</code> on the Amstrad PCW: one colour, compiled (ZEsarUX; not yet on a real PCW)</td><td align="center" valign="top"><img src="docs/images/ti84-apfel.png" width="152" alt="(apfel) on the TI-84 Plus: 96 by 64, compiled"><br><code>(apfel)</code> on the TI-84 Plus: 96 by 64, compiled</td></tr>
+<tr><td align="center" valign="top"><img src="docs/images/cpc-apfel.png" width="152" alt="(apfel) on the CPC: mode 2, compiled"><br><code>(apfel)</code> on the CPC: mode 2, compiled</td><td align="center" valign="top"><img src="docs/images/zx-apfel.png" width="152" alt="(apfel) on the ZX Spectrum: 256 by 192, compiled"><br><code>(apfel)</code> on the ZX Spectrum: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/msx-apfel.png" width="152" alt="(apfel) on the MSX: 256 by 192, compiled"><br><code>(apfel)</code> on the MSX: 256 by 192, compiled</td><td align="center" valign="top"><img src="docs/images/m4-apfel.png" width="152" alt="(apfel) on the TRS-80 Model 4: the high-resolution board"><br><code>(apfel)</code> on the TRS-80 Model 4: the high-resolution board</td><td align="center" valign="top"><img src="docs/images/trs80-apfel.png" width="152" alt="(apfel) on the TRS-80 Model I: in the 2 x 3 blocks"><br><code>(apfel)</code> on the TRS-80 Model I: in the 2 x 3 blocks</td><td align="center" valign="top"><img src="docs/images/pcw-apfel.png" width="152" alt="(apfel) on the Amstrad PCW: 640 by 256, one colour, compiled"><br><code>(apfel)</code> on the Amstrad PCW: one colour, compiled (in ZEsarUX)</td><td align="center" valign="top"><img src="docs/images/ti84-apfel.png" width="152" alt="(apfel) on the TI-84 Plus: 96 by 64, compiled"><br><code>(apfel)</code> on the TI-84 Plus: 96 by 64, compiled</td></tr>
 </table>
 
 **On the ZX Spectrum +2A, with a DivMMC** (in ZEsarUX; photos of the
@@ -163,7 +162,7 @@ HX-10; photos of a real one and a VG-8020 [below](#on-the-msx))
 <tr><td align="center" valign="top"><img src="docs/images/msx-tree.png" width="190" alt="(tree) on the MSX"><br><code>(tree)</code></td><td align="center" valign="top"><img src="docs/images/msx-shapes.png" width="190" alt="(shapes) on the MSX"><br><code>(shapes)</code>: a pen colours 8 pixels across, in one row -- the MSX's colour clash</td><td align="center" valign="top"><img src="docs/images/msx-sierpinski.png" width="190" alt="(sierpinski) on the MSX"><br><code>(sierpinski)</code></td><td align="center" valign="top"><img src="docs/images/msx-moire.png" width="190" alt="(moire) on the MSX"><br><code>(moire)</code>: lines drawn with XOR</td></tr>
 </table>
 
-**On the Amstrad PCW 8256** (in ZEsarUX, booted from its own disc -- not yet tested on a real PCW)
+**On the Amstrad PCW 8256** (in ZEsarUX, booted from its own disc)
 
 <table>
 <tr><td align="center" valign="top"><img src="docs/images/pcw-repl.png" width="190" alt="The REPL on the PCW, 90 by 32"><br>The REPL, 90 by 32: <code>loop</code>, <code>format</code>, floats, the compiler</td><td align="center" valign="top"><img src="docs/images/pcw-ed.png" width="190" alt="The function editor on the PCW"><br>The function editor: <code>(ed 'rose)</code>; COPY is done</td><td align="center" valign="top"><img src="docs/images/pcw-rose.png" width="190" alt="(rose) on the PCW"><br><code>(rose)</code>: floats by our own maths</td><td align="center" valign="top"><img src="docs/images/pcw-koch.png" width="190" alt="(koch 4) on the PCW"><br><code>(koch 4)</code></td></tr>
@@ -600,7 +599,8 @@ start-of-day discs too) and CPC discs; [the steps](mach/pcw/README.md#real-3-dis
 
 **The disc**: [`discs/pcw/`](discs/pcw/), or with each
 [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases)
-since 1.2 (`cpc-lisp-1.3-pcw.dsk`, `-pcw-classics.dsk`) --
+since 1.2 (`cpc-lisp-1.3-pcw.dsk`, `-pcw-classics.dsk`; 1.3's does not
+read a real PCW's drive: take `discs/pcw/`'s, below) --
 `cpclisp-pcw.dsk`, the one that boots (`LISP.IMG`, `HWTEST.LSP`,
 `APFEL.LSP`), and `cpclisp-pcw-classics.dsk`, the examples. Or build them: `MACH=pcw
 tools/build.sh` makes both in `build/pcw/`. Switch on with the disc in
@@ -629,13 +629,18 @@ the regression tests -- 43 of 43 -- and `(hwtest)` says 10 yes on both),
 **and in MiSTer's PCW core** (an FPGA PCW: the disc in `games/Amstrad
 PCW/`, drive A, Reset; for the AY switch *DKTronics I/F* on in its menu),
 where `(hwtest)` passes too.
-**On a real PCW 8256** (2026-12-15, from a 3" disc PCWCOPY wrote): it
-boots, `(dir)`, `load` and lazy loading read the disc, `(hwtest)` says 9
-yes -- but **writing to the disc does not work yet** (check 3: `save`,
-then "cannot open"). Reading needed one fix first: the drive was not
-given time to spin up (the emulators' drives are ready at once), and
-`(dir)` found nothing. The 1.3 release's PCW disc has that fault; the
-repository's sources have the fix. ZEsarUX runs its PCW's Z80 at 3.49
+**On a real PCW 8256** (2026-12-16, from a 3" disc PCWCOPY wrote):
+`(hwtest)` says 10 yes -- the disc read and written, lazy loading, two
+files open at once, the RAM disc, the compiler. The real drive needed
+two fixes the emulators never asked for, their drives being ready at
+once: a second for the motor to spin up, and the motor kept on through
+a whole transfer (the head takes a second to cross 30 tracks), 5 s
+after the last, as AMSDOS keeps it. **The 1.3 release's PCW disc has
+neither** (`(dir)` finds nothing there): take the disc in
+[`discs/pcw/`](discs/pcw/) (build 31199, the one that passed). A disc
+that fails says why now: "Drive A: disc missing", "... disc is write
+protected", or "Drive A: read fail, track 31 sector 7 (40 10 00)" with
+the disc controller's status bytes. ZEsarUX runs its PCW's Z80 at 3.49
 MHz, a real one at 4: the speeds measured there should be some 14%
 better on the machine.
 

@@ -605,10 +605,14 @@ compiled code (`docs/design.md` describes both)
           runs, `(hwtest)` passes; `(tune)` on its DKTronics AY (*DKTronics I/F* on in the
           menu) with the beeper buzzing over it -- since 1.2.1 the
           notes leave the beeper alone when the AY answers
-    - [ ] **On a real PCW**: the boot from the 3" drive (or a Gotek), the
-          FDC's polled transfers, the keyboard tables (from MAME's UK
-          layout), the beeper, `(quit)`'s reboot; the 8512's drive B
-          (ZEsarUX has one drive)
+    - [x] **On a real PCW** (Mike's 8256, 2026-12-15/16, from a 3" disc
+          PCWCOPY wrote): the boot from the 3" drive, the FDC's polled
+          transfers -- after two fixes (fdc.asm: the motor's spin-up, the
+          motor kept on through a whole transfer) --, typing at the REPL;
+          `(hwtest)` 10 yes (build 31199, `discs/pcw/`)
+    - [ ] Still to try on a real PCW: every key of the tables (from
+          MAME's UK layout), the beeper, `(quit)`'s reboot; an 8512's
+          drive B (ZEsarUX has one drive)
 18. [x] **The TI-84 Plus** (`mach/ti84/`, branch `ti84`, 2026-11-29;
         released in 1.3; its README has the user's side). Mike's TI-84
         Plus: OS 2.55MP, 48 KB of RAM.

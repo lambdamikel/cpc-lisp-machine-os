@@ -2,11 +2,15 @@
 
 *Runs in ZEsarUX (13.0, an emulated PCW 8256 and 8512): the regression
 tests, 43 of 43 (27 as the CPC prints them, 16 with the PCW's own
-expectations), and the hardware test, 10 yes on either machine. On a
-real PCW 8256 (2026-12-15, from a 3" disc PCWCOPY wrote): it boots and
-runs, `(hwtest)` 9 yes -- writing to the disc fails there still (check
-3); reading needed the motor's spin-up wait (fdc.asm's fd_motor, which
-waited not at all).* The same Lisp as on the CPC -- the six images are built
+expectations), and the hardware test, 10 yes on either machine. **On a
+real PCW 8256** (2026-12-16, from a 3" disc PCWCOPY wrote): `(hwtest)`
+10 yes. The real drive needed what the emulators' never did (fdc.asm):
+a second's spin-up (fd_motor once waited not at all), and the motor kept
+on through a whole transfer -- 5 s after the last command, as AMSDOS
+keeps it, set again before every try (it was 2 s from a transfer's
+start, and a 30-track seek at the boot program's 32 ms a step outlasted
+them). The 1.3 release's disc has neither fault fixed: `discs/pcw/`'s
+has.* The same Lisp as on the CPC -- the six images are built
 from the same sources, the compiler included -- on an **Amstrad PCW 8256
 or 8512** (the Schneider Joyce), booted from **a disc of its own**: no
 CP/M, no ROM; the machine is Lisp's from the boot sector on.
@@ -175,6 +179,9 @@ EXIT.
   `loop`, structures, hash tables, string streams.
 * **Files** on drives A and B: `load`, `save`, `open`, `with-open-file`,
   `probe-file`, `delete-file`, `compile-file`, lazy loading; `(cd "b:")`.
+  A disc that fails says why: "Drive A: disc missing", "Drive A: disc is
+  write protected", or "Drive A: read fail, track 31 sector 7 (40 10
+  00)" -- the uPD765's status bytes ST0, ST1, ST2 -- after five tries.
 * **The RAM disc**, `M:`, and **far arrays** there.
 * **Floats**, the CPC's five-byte reals, all our own: + - * / rounded as
   the CPC's firmware rounds them (the Spectrum's `fparith.asm`); `sqrt`,
