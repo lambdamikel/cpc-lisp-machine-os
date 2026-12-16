@@ -107,7 +107,7 @@ loading and `room` help as on the CPC.
 | -> | cursor right |
 | SHIFT -> | TAB |
 | up, down | the history |
-| SHIFT up | the copy cursor up |
+| SHIFT up | the copy cursor up: a block over its character (no inverse video; invisible before 2026-12-16) |
 | CLEAR | CLR: the character under the cursor |
 | F1 | COPY: copies from the copy cursor; in the function editor, done |
 | F2 | delete: the character under the cursor (CLR) |

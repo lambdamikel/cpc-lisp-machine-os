@@ -367,6 +367,15 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     (&E0), then S is CTRL-S (&13) -- the function editor's "done" was
     out of reach before (k_comp in page.asm). `(reset)` goes back to
     LDOS (SYS_RESET = M_QUIT): RST 0 with X-MEM/80's pages switched hung.
+  * **The copy cursor was invisible on the Model I/III and 4 until
+    2026-12-16**: the line editor draws it with CON_INVERSE around a
+    CON_WRCH, and CON_INVERSE was a RET there (no inverse video). Now it
+    toggles `c_inv`, and c_put draws &8F (the function editor's cursor,
+    fr.asm) for the character meanwhile. Checked in trs80gp by `-ik`
+    (SHIFT row 7 bit 0, up row 6 bit 3, F1 row 7 bit 4) and `-it` text
+    dumps between the steps; on the Model I my `-ik` SHIFT down-arrow
+    never gave the compose prefix (C came as a plain c) -- not looked
+    into: Mike's Model III takes it.
   * **The function editor drew its status line at row 24** (the CPC's
     last), on a TRS-80 &3C00 + 24*64 = &4200-&423F -- the Model III's
     ROM and LDOS variables (the time at &4216-&4219): 64 bytes of &8F

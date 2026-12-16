@@ -63,7 +63,7 @@ string space (3/8 of the heap: names, strings, compiled code).
 | -> | cursor right |
 | SHIFT -> | TAB |
 | up, down | the history |
-| SHIFT up | the copy cursor up |
+| SHIFT up | the copy cursor up: a block over its character (no inverse video; invisible before 2026-12-16) |
 | CLEAR | CLR: the character under the cursor |
 | SHIFT down, then a key | a character the keyboard has not got (below) |
 | SHIFT down twice | the copy cursor down |

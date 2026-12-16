@@ -62,6 +62,7 @@ t32:        dw 0,0
 ;; m_init: from the loader, once
 m_init:
     xor a
+    ld (c_inv),a
     ld (TK_MODE),a              ; Talker/80's mode not set yet: a reset
     ld a,(#0125)                ; the Model III's ROM has an "I" there
     cp 'I'
@@ -181,6 +182,11 @@ c_print:
 ;; c_put: A = a character, at the cursor; the cursor on. BC, DE corrupt.
 c_put:
     ld c,a
+    ld a,(c_inv)                ; "inverse" (CON_INVERSE): the upper two
+    or a                        ;   thirds lit, as the function editor's
+    jr z,.n                     ;   cursor (fr.asm) -- the line editor's
+    ld c,#8F                    ;   copy cursor
+.n:
     ld a,(c_col)
     cp VCOLS
     call nc,c_wrap
@@ -568,8 +574,18 @@ m_con_cls:
     pop bc
     ret
 
-;; inverse video, pens and paper: there are none
+;; CON_INVERSE: no inverse video -- from now on c_put draws a block in
+;; place of each character, until the next CON_INVERSE (the line editor
+;; draws its copy cursor so: none was seen before, 2026-12-16)
 m_con_inverse:
+    push af
+    ld a,(c_inv)
+    xor 1
+    ld (c_inv),a
+    pop af
+    ret
+c_inv:      db 0
+;; pens and paper: there are none
 m_con_pen:
 m_con_paper:
 m_vid_ink:
