@@ -610,9 +610,10 @@ compiled code (`docs/design.md` describes both)
           transfers -- after two fixes (fdc.asm: the motor's spin-up, the
           motor kept on through a whole transfer) --, typing at the REPL;
           `(hwtest)` 10 yes (build 31199, `discs/pcw/`); `(quit)`'s
-          reboot
-    - [ ] Still to try on a real PCW: every key of the tables (from
-          MAME's UK layout), the beeper; a drive B (ZEsarUX has one
+          reboot; `(tune)` on the beeper; ESC (STOP) breaks a program;
+          the keys (every one Mike tried; the tables are MAME's UK
+          layout)
+    - [ ] Still to try on a real PCW: a drive B (ZEsarUX has one
           drive; Mike's 8256 has none -- a Gotek some day)
 18. [x] **The TI-84 Plus** (`mach/ti84/`, branch `ti84`, 2026-11-29;
         released in 1.3; its README has the user's side). Mike's TI-84

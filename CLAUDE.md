@@ -1186,8 +1186,8 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     write protected"). ZEsarUX's pcw_boot.rom is the real boot program
     (275 bytes) -- read it for what the PCW leaves set. **Passed on
     Mike's 8256** (2026-12-16, build 31199, now `discs/pcw/cpclisp-pcw.dsk`):
-    `(hwtest)` 10 yes, and `(quit)` reboots it. No drive B there (a Gotek
-    some day). The 1.3 release's PCW disc has both motor faults.
+    `(hwtest)` 10 yes; `(quit)` reboots it, `(tune)` beeps, ESC breaks,
+    every key Mike tried works. No drive B there (a Gotek some day). The 1.3 release's PCW disc has both motor faults.
     Check 3's "HWTEST  .TMP not found" is probe-file after the delete
     (AMSDOS's message on the CPC; Mike asked) -- expected.
     ZEsarUX lost libSDL-1.2 in an OS upgrade the same day: Ubuntu's
