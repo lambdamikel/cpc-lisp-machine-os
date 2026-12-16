@@ -3,7 +3,9 @@
 # the loader), RESIDENT.BIN (the resident part), LISP.IMG (the six images,
 # then the two pages: what the loader reads into blocks 8-15), and the
 # discs (tools/pcw/mkdisk.py): cpclisp-pcw.dsk -- it boots: LISP.IMG,
-# HWTEST.LSP, APFEL.LSP -- and cpclisp-pcw-classics.dsk, the examples
+# HWTEST.LSP, APFEL.LSP -- and cpclisp-pcw-classics.dsk, the examples; and
+# pcwcopy.dsk, a CPC disc: the copier that writes them onto real 3" discs
+# on a CPC with two drives (tools/pcw/pcwcopy.asm)
 
 asm_any() {  # source output [rasm options]
     local src=$1 out=$2; shift 2
@@ -36,3 +38,10 @@ for f in examples/*.lsp; do
     cls+=("$f:$(basename "$f" | tr a-z A-Z)")
 done
 python3 tools/pcw/mkdisk.py -o "$OUT/cpclisp-pcw-classics.dsk" "${cls[@]}"
+asm_any tools/pcw/pcwcopy.asm "$OUT/PCWCOPY.BIN"
+IDSK=${IDSK:-$HOME/claude/midi80/toolchain/idsk/iDSK}
+rm -f "$OUT/pcwcopy.dsk"
+"$IDSK" "$OUT/pcwcopy.dsk" -n >/dev/null 2>&1
+( cd "$OUT" && "$IDSK" pcwcopy.dsk -i PCWCOPY.BIN -t 1 -c 4000 -e 4000 >/dev/null 2>&1 )
+"$IDSK" "$OUT/pcwcopy.dsk" -l 2>/dev/null | grep -q "PCWCOPY .BIN" \
+    || { echo "build: pcwcopy.dsk FAILED" >&2; exit 1; }

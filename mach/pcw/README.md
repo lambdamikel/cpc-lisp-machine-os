@@ -28,6 +28,34 @@ swapping discs. The boot disc carries `HWTEST.LSP` and `APFEL.LSP` too.
 `(quit)` and `(reset)` boot whatever disc is in drive A again: a CP/M
 disc goes back to CP/M, Lisp's to Lisp.
 
+### Real 3" discs, made on a CPC
+
+A PCW without a Gotek needs a real disc, and a PC cannot write one. A
+CPC with two drives can: `discs/pcw/pcwcopy.dsk` is a CPC disc with
+**PCWCOPY**, a copier from one drive to the other (`tools/pcw/pcwcopy.asm`).
+The CPC's 3" drive -- a 464's DDI-1 drive, or a 6128's own -- is the PCW
+8256's, one side and 40 tracks; only the sectors' numbers differ (the
+PCW's 1-9, the CPC's &C1-&C9), which AMSDOS cannot read, so PCWCOPY works
+the disc controller itself. Each track is read from the source, formatted
+on the target, written, read back and compared. It copies a CPC disc as
+well (the data and the system format).
+
+1. On the Gotek's stick: `pcwcopy.dsk` and the PCW images
+   (`cpc-lisp-1.3-pcw.dsk` and `-pcw-classics.dsk` from the release, or
+   `discs/pcw/`). The Gotek is the CPC's drive B, the 3" drive A (on a 464
+   with the LambdaSpeak card, the card out: its drive answers on the
+   DDI-1's ports).
+2. The Gotek: `pcwcopy.dsk`. On the CPC: `RUN"B:PCWCOPY` (or `|B`, then
+   `RUN"PCWCOPY`).
+3. `A`: drive A has the disc to write. Now the Gotek: the PCW image. A
+   disc in drive A, its side to write up, the write protection off.
+4. SPACE: some 70 seconds, `Track 00 of 40`... and `Done: 40 tracks, each
+   one checked.` SPACE again for the next disc (the classics on another
+   side), ESC ends.
+
+Tested in MAME (a 6128 with two drives, both ways; the 464's DDI-1 with
+its one drive), not yet on real drives.
+
 ## How it is arranged
 
 The PCW's memory is blocks of 16 KB (16 on an 8256, 32 on an 8512), four

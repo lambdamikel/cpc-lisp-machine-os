@@ -1145,6 +1145,21 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     ZEsarUX's 1.77 (AY_MUL): tunes some seven semitones lower there; the
     real card's clock is unknown (John Elliott's guide has its joystick
     register only).
+  * **A real PCW 8256** (Mike's, 2026-12-15: its drive repaired, CP/M
+    3.0's disc boots, the other discs dead, no Gotek in it yet; Mike
+    knows nothing about PCWs -- tell him every step). Real 3" discs come
+    from a CPC with two drives: **PCWCOPY** (`tools/pcw/pcwcopy.asm`,
+    `discs/pcw/pcwcopy.dsk`, made by post-build.sh), the image on a Gotek
+    (drive B), the 3" disc in A. The CPC's 3" drive is the 8256's (one
+    side, 40 tracks); AMSDOS takes sector 1 for its IBM format, so the
+    copier works the uPD765 itself: READ ID for the format (1-9, &C1, &41
+    in the low nibble's base), then per track read, FORMAT (interleave 1 6
+    2 7 3 8 4 9 5, gap &52, filler &E5), write, read back, compare -- some
+    1.6 s a track in MAME. Tested in MAME's 6128 with `-upd765:1 3ssdd
+    -flop2` (both ways, the PCW's and a CPC's format, two discs in one
+    session) and the 464's DDI-1 (one drive: the "no disc in B" path).
+    Mike's CPC Gotek stick (/run/media/mike/7351-B6A6, not the 6128's
+    D831-1ECE) has the three images at its root, and Discology 5.1.
 * **The TI-84 Plus** (`mach/ti84/`, branch `ti84`, 2026-11-29; Mike:
   "TI-84 Plus. Yes, I have the cable. Go ahead."; his runs OS 2.55MP,
   boot 1.03, hardware 2, and has **48 KB**). Its README has the user's
@@ -1418,6 +1433,11 @@ should see.
     tools/test.sh [-m 6128] [-u]        regression: test/*.lsp against test/*.out
     tools/mame.sh [-m 6128] [disc.mfi]  a MAME window to play in, with a disc
 
+* **MAME 0.285 segfaults writing a CPC 3" drive's .mfi back** at exit
+  (2026-12-15; Ubuntu then shows Mike a crash dialog -- don't): a target
+  disc for a test is a .dsk, whose writes MAME keeps for the session (a
+  program's own read-back is the check). tools/mame.sh's work.mfi has
+  the same trouble.
 * **MAME writes .mfi floppy images back, not .dsk** (its CPC DSK format is
   read-only: a SAVE vanishes with the session). `tools/mame.sh` makes and
   uses `work.mfi`; `floptool flopconvert dsk mfi` converts (name the input
