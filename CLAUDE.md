@@ -936,7 +936,14 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   hangs: ROM selects stand still in Lisp. MAME: a read-only .dsk is a
   write-protected disc; a sector's ID changed in the .dsk is a disc
   error; `tools/fos/run.sh` with REPL_LUA taps for &FA7E and &FB7F
-  logs motor and FDC commands with times.
+  logs motor and FDC commands with times. **No text cursor from phase 3
+  to 2026-12-16** (Mike's 464): `cell_addr` (the hardware scroll) left
+  DE = the scroll offset, and `draw_it` kept the cursor's inverse flag
+  in E; the copy cursor was inverted only at offsets ending in 0. And
+  kb_queue read SHIFT/CTRL from kb_mat's row 2 before that scan's row 2
+  was copied in: SHIFT pressed with a cursor key in one scan was lost.
+  Seen by screenshots against the ROM version's (`run.sh -s`, the same
+  keys: `!press 21+0`, COPY 9) and a read tap on r_glyph logging B.
 * **`cd` and `(dir "b:")` on every disc port** (2026-11-19, Mike: "did
   you update all ports consistently?"): `(cd "b:")` -> T/NIL, `(cd)` ->
   "A:" (TRS-80: NIL until one is chosen: LDOS searches every drive),

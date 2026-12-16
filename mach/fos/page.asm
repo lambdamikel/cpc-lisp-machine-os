@@ -364,9 +364,11 @@ draw_cell:
 ;; draw_it: as draw_cell, E = 1 for the cursor (pen and paper swapped)
 draw_it:
     push af
-    call cell_addr
-    pop af
-    ld d,a
+    push de                     ; (cell_addr takes DE: E, the cursor's 1,
+    call cell_addr              ;   came out as the scroll offset's low
+    pop de                      ;   byte -- no cursor, a copy cursor
+    pop af                      ;   inverted only now and then; Mike's
+    ld d,a                      ;   464, 2026-12-16)
     ld a,(cmode)
     cp 2
     jr nz,.gen
@@ -1511,7 +1513,10 @@ kb_push:
 ;; 1) as they are now; dropped if it is full. BC, HL lost.
 kb_queue:
     ld c,a
-    ld a,(kb_mat+2)             ; row 2: SHIFT bit 5, CTRL bit 7
+    ld a,(kb_new+2)             ; row 2: SHIFT bit 5, CTRL bit 7 -- this
+                                ;   scan's (kb_mat's row 2 is not new yet
+                                ;   for a key in rows 0-1: the cursor keys
+                                ;   with SHIFT pressed together)
     cpl
     ld b,0
     bit 5,a

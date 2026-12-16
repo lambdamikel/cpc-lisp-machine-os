@@ -234,6 +234,19 @@ desktop and Lisp started from B, `(cd "a:")` then `(load "hwtest")`
 crashed with no ESC (the card saw Lisp running, not FutureOS) -- not
 tried again since.
 
+**The cursor** (2026-12-16, Mike's 464: "no cursor in FOS, which makes
+using the copy cursor almost impossible"): there was none from phase 3
+(2026-11-19) on. `draw_it` took the cursor's "inverted" flag in E, and
+`cell_addr`, added then for the hardware scroll, leaves the scroll
+offset in DE: the cursor cell was drawn as a plain one. The copy cursor
+(TXT INVERSE, pen and paper swapped) came out inverted only while the
+scroll offset's low byte was 0. And the key scan took SHIFT and CTRL
+from the old matrix's row 2 while it compared rows 0 and 1: a cursor
+key pressed in the same 1/50 s as SHIFT came as a plain one (MAME's
+harness presses both at once: SHIFT+up recalled the history). In MAME
+now as the ROM version's, screen for screen: the cursor, the copy
+cursor, COPY; test/copywrap's transcript the same.
+
 ## Files
 
 A name is `[d:]name[.ext]`, `d` a FutureOS drive A-L (`m:` is Lisp's
