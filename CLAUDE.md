@@ -1158,8 +1158,12 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     1.6 s a track in MAME. Tested in MAME's 6128 with `-upd765:1 3ssdd
     -flop2` (both ways, the PCW's and a CPC's format, two discs in one
     session) and the 464's DDI-1 (one drive: the "no disc in B" path).
+    **It worked on the real machines** (2026-12-15, Mike: "it worked!
+    great program"): his 464 with its DDI-1 and a Gotek, for his 8256.
     Mike's CPC Gotek stick (/run/media/mike/7351-B6A6, not the 6128's
-    D831-1ECE) has the three images at its root, and Discology 5.1.
+    D831-1ECE) has the images at its root (ours, LocoScript 1.00, 1.02,
+    2.03 from his own PCW collection -- LocoScript is not free: never in
+    the repo), and Discology 5.1.
 * **The TI-84 Plus** (`mach/ti84/`, branch `ti84`, 2026-11-29; Mike:
   "TI-84 Plus. Yes, I have the cable. Go ahead."; his runs OS 2.55MP,
   boot 1.03, hardware 2, and has **48 KB**). Its README has the user's

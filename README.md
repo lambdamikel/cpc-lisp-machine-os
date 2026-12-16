@@ -588,6 +588,14 @@ sector on (`mach/pcw/`).
 **What it needs**: a PCW 8256 or 8512 (256 or 512 KB) and the disc in
 drive A -- a Gotek serves the image as it is.
 
+**No Gotek in the PCW?** A CPC with two drives writes the disc onto a
+real 3" one: **PCWCOPY** ([`discs/pcw/pcwcopy.dsk`](discs/pcw/), a CPC
+disc: `RUN"PCWCOPY`) copies a disc image from a Gotek to the CPC's 3"
+drive -- the PCW 8256's drive is the same -- track by track, each one read
+back and compared. It worked on a CPC 464 with its DDI-1 and a Gotek for a
+PCW 8256. It copies any 180K PCW disc (CP/M's and LocoScript's
+start-of-day discs too) and CPC discs; [the steps](mach/pcw/README.md#real-3-discs-made-on-a-cpc-pcwcopy).
+
 **The disc**: [`discs/pcw/`](discs/pcw/), or with each
 [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases)
 since 1.2 (`cpc-lisp-1.3-pcw.dsk`, `-pcw-classics.dsk`) --

@@ -28,33 +28,68 @@ swapping discs. The boot disc carries `HWTEST.LSP` and `APFEL.LSP` too.
 `(quit)` and `(reset)` boot whatever disc is in drive A again: a CP/M
 disc goes back to CP/M, Lisp's to Lisp.
 
-### Real 3" discs, made on a CPC
+### Real 3" discs, made on a CPC: PCWCOPY
 
-A PCW without a Gotek needs a real disc, and a PC cannot write one. A
+A PCW without a Gotek needs a real 3" disc, and a PC cannot write one. A
 CPC with two drives can: `discs/pcw/pcwcopy.dsk` is a CPC disc with
-**PCWCOPY**, a copier from one drive to the other (`tools/pcw/pcwcopy.asm`).
-The CPC's 3" drive -- a 464's DDI-1 drive, or a 6128's own -- is the PCW
-8256's, one side and 40 tracks; only the sectors' numbers differ (the
-PCW's 1-9, the CPC's &C1-&C9), which AMSDOS cannot read, so PCWCOPY works
-the disc controller itself. Each track is read from the source, formatted
-on the target, written, read back and compared. It copies a CPC disc as
-well (the data and the system format).
+**PCWCOPY**, a disc copier from one drive to the other
+(`tools/pcw/pcwcopy.asm`). **It worked on the real machines** (2026-12-15):
+a CPC 464 with its DDI-1 and a Gotek wrote the disc, and it worked on a
+PCW 8256.
+
+Why a CPC can: its 3" drive -- a 464's DDI-1 drive, or a 6128's own --
+is the PCW 8256's, one side and 40 tracks, and its disc controller is the
+same uPD765. Only the sectors' numbers differ: the PCW's are 1-9, the
+CPC's &C1-&C9. AMSDOS takes a sector 1 for its IBM format and cannot read
+the disc, so PCWCOPY works the controller itself. Each track is read from
+the source, formatted on the target with the source's sector numbers,
+written, read back and compared with what was read.
+
+**What it copies**: a single-sided 40-track disc of nine 512-byte sectors
+a track -- the PCW 8256's 180K format (CPC Lisp's PCW discs, CP/M Plus
+and LocoScript start-of-day discs, data discs) and the CPC's data and
+system formats; the first sector number it finds says which. Not the
+PCW 8512's second drive or a 9512's (720K, two sides, 80 tracks), not
+copy-protected discs. A 3" disc has two sides, each a disc of its own:
+turn it over for the second.
+
+**What it needs**: any CPC with two drives, one of them a real 3" drive
+for the disc to write. The source is a Gotek, which serves a `.dsk` image
+as the disc it describes (FlashFloppy), or a second 3" drive (a copy of a
+real disc).
 
 1. On the Gotek's stick: `pcwcopy.dsk` and the PCW images
    (`cpc-lisp-1.3-pcw.dsk` and `-pcw-classics.dsk` from the release, or
-   `discs/pcw/`). The Gotek is the CPC's drive B, the 3" drive A (on a 464
-   with the LambdaSpeak card, the card out: its drive answers on the
-   DDI-1's ports).
+   `discs/pcw/`). The Gotek is the CPC's drive B, the 3" drive A. On a
+   464 with the LambdaSpeak 4 card, take the card out: its disc drive
+   answers on the DDI-1's ports.
 2. The Gotek: `pcwcopy.dsk`. On the CPC: `RUN"B:PCWCOPY` (or `|B`, then
    `RUN"PCWCOPY`).
-3. `A`: drive A has the disc to write. Now the Gotek: the PCW image. A
-   disc in drive A, its side to write up, the write protection off.
-4. SPACE: some 70 seconds, `Track 00 of 40`... and `Done: 40 tracks, each
-   one checked.` SPACE again for the next disc (the classics on another
-   side), ESC ends.
+3. It asks which drive has the disc to write: `A` (or `B`, the other way
+   round). Now choose the PCW image on the Gotek, and put the disc to write
+   in drive A, the side to write up, its write protection off.
+4. SPACE: it says the format (`A PCW disc (sectors 1-9)`), then counts
+   `Track 00 of 40` up -- some 70 seconds -- and ends with `Done: 40
+   tracks, each one checked.` Everything that was on the disc is gone.
+5. SPACE again for the next disc (the classics on the other side, say),
+   ESC to end (the CPC resets). ESC during a copy stops it.
 
-Tested in MAME (a 6128 with two drives, both ways; the 464's DDI-1 with
-its one drive), not yet on real drives.
+What it may say instead:
+
+| | |
+|---|---|
+| `There is no disc in drive A.` (or B) | the drive is not ready: no disc, or the Gotek has no image chosen |
+| `The disc in drive A is write-protected.` | the slider on the disc's edge: close its hole |
+| `Track nn: the source is not a disc I know` | the source's sectors are not 512 bytes, numbered 1-9 in their last digit |
+| `Track nn: the source cannot be read` | five tries failed on the source |
+| `Track nn: it would not write` | three tries failed on the target: a worn disc -- try its other side, or another disc. The controller's status bytes follow (`FF FF FF`: it wrote, but read back something else) |
+
+Then SPACE starts the copy again from track 0.
+
+`MACH=pcw tools/build.sh` makes `build/pcw/pcwcopy.dsk` (rasm and iDSK).
+Before the real machines it was tested in MAME: a 6128 with two drives,
+both ways, the PCW's format and a CPC's, two discs in one session; and a
+464 with its DDI-1 (MAME's has one drive: the "no disc" path).
 
 ## How it is arranged
 

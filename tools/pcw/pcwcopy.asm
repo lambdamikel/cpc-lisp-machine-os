@@ -20,7 +20,8 @@
 ;; transfer ends past its last sector with "end of cylinder", as AMSDOS's
 ;; do. Tested in MAME (a 6128 with two drives, both ways, the PCW's and a
 ;; CPC's format; a 464 with its DDI-1's one drive), the target a .dsk kept in
-;; memory: MAME 0.285 crashes writing an .mfi back.
+;; memory: MAME 0.285 crashes writing an .mfi back. It worked on the real
+;; machines (2026-12-15): a 464 with its DDI-1 and a Gotek, for a PCW 8256.
 
 TXT_OUTPUT      equ #BB5A
 KM_WAIT_CHAR    equ #BB06
