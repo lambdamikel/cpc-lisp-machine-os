@@ -639,6 +639,7 @@ r_romfont:
 r_reset:
     di
     call to_page
+    call #C000+3*NFW+6          ; (p_fini: the drives as FutureOS had them)
     ld hl,FOS_KEEP0
     ld de,#0000
     ld bc,#0100
@@ -789,6 +790,27 @@ r_eread:
     pop af
     ret
 
+;; fos_derr: FutureOS's disc-error vector (FOS_DERRV) during r_fos's
+;; calls. FutureOS tries a disc command nine times (ROM B &E6C0), then
+;; jumps through it -- to its "Diskfehler St0:.." box and the desktop,
+;; with no way back to Lisp (Mike's 464 with a real DDI-1, 2026-12-16).
+;; Here the call ends instead: r_fos returns A = &FE, rs_derrf is set,
+;; and rs_derr holds FutureOS's copy of the FDC's result (&B840: ST0, ST1,
+;; ST2, C, H, R, N) for the page's f_derr to say.
+FOS_DERRV   equ #BB9C
+fos_derr:
+    di
+    ld hl,#B840
+    ld de,rs_derr
+    ld bc,7
+    ldir
+    ld a,#FE
+    ld (rs_derrf),a
+    jp fos_back
+rs_derrf:   db 0
+rs_derr:    defs 7,0
+fos_vec:    dw 0
+
 ;; r_fos: for the page -- HL = a function in FutureOS's ROM C, A and DE for
 ;; it (and FutureOS's variables, set by the page) -> its A. The main RAM
 ;; in, ROM C, the interrupts off; FutureOS told the screen's mode (RAMCHAR:
@@ -820,6 +842,10 @@ r_fos_rom:
     ld sp,(rs_fossp)
     ld (fos_call+1),hl
     ld (fos_a),a
+    ld hl,(FOS_DERRV)           ; FutureOS's disc-error vector Lisp's for
+    ld (fos_vec),hl             ;   the call (fos_derr)
+    ld hl,fos_derr
+    ld (FOS_DERRV),hl
     push de
     ld bc,#7F00+XB_CFG
     out (c),c
@@ -853,8 +879,11 @@ r_fos_rom:
     ld a,(fos_a)
 fos_call:
     call 0
+fos_back:
     di
     ld (fos_a),a
+    ld hl,(fos_vec)
+    ld (FOS_DERRV),hl
     ld a,(fos_rom)
     ld b,#7F
     out (c),a                   ; the ROMs as they were

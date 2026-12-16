@@ -29,6 +29,10 @@ first way: it starts the CPC's own firmware beside FutureOS.)
 * `cpclispfos-n.dsk` in **any FutureOS drive**: a real or Gotek drive
   A or B, the LambdaSpeak card's drive (A at &FB7E, or E as a Vortex
   drive)... The images load from the drive `LISP.64K` came from.
+* **Read only the drive you start it from** on the desktop: with a real
+  drive A and a Gotek B both read, `(load "hwtest")` crashed Lisp on
+  Mike's 464 (2026-12-16; not understood yet, and MAME's two drives
+  pass).
 
 ## Using it
 
@@ -57,6 +61,10 @@ and `LISP.64K` again, `(load "hwtest")`, `(hwtest2)`.
 * **Memory**: 4713 cells at the start (the heap is &1500-&8FFF).
 * **A damaged image** stops the start on the desktop: "CPC Lisp:
   LISP3.IMG came in damaged (its checksum). Try again."
+* **A disc error is Lisp's**, not FutureOS's "Diskfehler" box (from
+  which there was no way back): "Drive A: disc error, track 28 sector
+  &C1 (40 04 00)" -- ST0 ST1 ST2 -- and the file is not loaded or not
+  saved; "Drive A: the disc is write protected" before a write.
 * It is quicker than the firmware: text comes through FutureOS's PR_2,
   and graphics rows are written a byte at a time.
 
@@ -65,6 +73,7 @@ and `LISP.64K` again, `(load "hwtest")`, `(hwtest2)`.
 | MAME, 464 and 6128 | FutureOS's ROMs in the ROM box, 576K, `tools/fos/run.sh` | `(hwtest)` 7 yes, files, graphics, sound (the AY's writes timed against the firmware's), `M:`, `(reset)` and restarts |
 | Mike's 6128 | Revaldinho's card in configuration 0; FutureOS from the LambdaSpeak 4 card's slots (its 664/6128 firmware); the disc on the card's drive E and on the Gotek as A | 2026-11-19: hwtest 7 yes, `(rose)`, `(tune)`, `(say)`, `save` and `load` on E and A, `cd`, `dir`, `(reset)`, `(hwtest2)` |
 | Mike's 464 | the 1.0 ROM; Revaldinho's card in configuration 8; FutureOS from the card's slots (its 464 firmware); the disc in the card's drive as A | 2026-11-20: hwtest 7 yes, `(rose)`, `(say)`, three starts with `(reset)` between, `(hwtest2)`, `save` and `load` of everything hwtest defined; then the checksum's build too |
+| Mike's 464 | as above, but a **real DDI-1 drive as A** (the card's drive moved to E, &FBF6, nothing at ROM 7); the disc written by PCWCOPY | 2026-12-16: hwtest 7 yes -- after the fixes below; 1.3.1 died at the first write |
 
 The 664 is untried.
 
@@ -172,6 +181,47 @@ Since then `LISP.64K` checks each image's checksum (the sum of its
 16-bit words, written into it by the build) and stops at a damaged one
 on the desktop: "CPC Lisp: LISP3.IMG came in damaged (its checksum).
 Try again."
+
+**A real 3" drive** (2026-12-16, Mike's 464 with its DDI-1; every
+earlier test was on the card's drive, a Gotek or MAME, all ready at
+once). With 1.3.1 the files read, but hwtest's first write ended in
+FutureOS's own "Diskfehler St0:4.." box -- drawn for its 64-column
+screen, the rest off Lisp's -- and the desktop's clock over the
+garbage: no way back. What Lisp does now:
+
+* **The motor**: on, and a second for the drive to come up to speed if
+  it was off (`f_motor`; FutureOS only waits for READY), and on until 5
+  s after the last access (`f_keep` after every FutureOS call,
+  `p_tick` switches it off), as AMSDOS. Before, the motor went off
+  after every save and directory read and came on just before the next.
+* **The step rate**: FutureOS's SPECIFY for drive A is &B0 -- 10 ms a
+  track at the CPC's 4 MHz (its table at ROM B &C017 goes to &BA50,
+  one byte a drive); a 3" drive is rated for 12, AMSDOS's &A1. While
+  Lisp runs, drives A-D step no faster than 12 ms (`f_fosset`), and
+  `(reset)` puts FutureOS's back (`p_fini`).
+* **Disc errors**: FutureOS tries a command nine times (ROM B &E6C0, at
+  once, without seeking again), then jumps through &BB9C to its box.
+  `r_fos` points that vector at `fos_derr` for each call: the call
+  returns A = &FE with FutureOS's copy of the result phase (&B840), and
+  `f_derr` says it. Write protection FutureOS checks on a path of its
+  own (ROM B &DC69, ST3, then a message and the desktop), so `f_wprot`
+  asks SENSE DRIVE STATUS before `open` for output and `delete-file`.
+  Tested in MAME with a sector's ID changed and a read-only image.
+* **`(dir)` and three drives read**: GET_DIR (ROM D &F4B0) takes 6 KB a
+  tagged drive A-H (24 KB for each of the four after), rounded up to
+  16 KB blocks, as free blocks in a row from the top of XRAM. One block
+  is &FE; two or more, under Lisp, can only be blocks Lisp holds (bank
+  0's, its output file's) and the image above them. After A, B and the
+  card's E were read on the desktop, a `(dir)` was followed by
+  "undefined function LOAD" and freezes (2026-12-16). `f_dirfit` counts
+  the same way and skips the re-read when it would need more than one
+  block: `(dir)` then lists what FutureOS has.
+
+Which of the first two cured the write is not known: both went in
+together, and hwtest passed with drive A alone read. With A and the
+Gotek as B read, `(load "hwtest")` crashed with no ESC (the card saw
+Lisp running, not FutureOS; the motor's run-on ended normally) -- still
+to be found.
 
 ## Files
 

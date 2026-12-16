@@ -30,6 +30,7 @@ KB_RATE     equ 2               ;   then every 2 (as the firmware's)
     include "pagetab.inc"       ; the firmware's names, in mkfw.py's order
     jp p_init                   ; LISP.64K's finisher calls it once
     jp p_tick                   ; the interrupt, 100 times a second
+    jp p_fini                   ; (reset), on the way back to the desktop
 
 ;; ---- the state ----
 cmode:      db 2                ; the screen mode
@@ -1391,6 +1392,18 @@ p_SCR_SW_ROLL:
 ;; page mapped in (AF, BC, DE, HL saved there): the keyboard every other
 ;; time (50 Hz), the sound every time.
 p_tick:
+    ld hl,(f_mtime)             ; the drive motors: off FM_RUN after the
+    ld a,h                      ;   last disc access (f_motor, f_keep)
+    or l
+    jr z,.kb
+    dec hl
+    ld (f_mtime),hl
+    ld a,h
+    or l
+    jr nz,.kb
+    ld bc,#FA7E
+    out (c),a
+.kb:
     ld hl,kb_div
     dec (hl)
     jr nz,.snd
@@ -3351,6 +3364,7 @@ p_CAS_IN_OPEN:
     add hl,hl
     add hl,hl
     ld (in_len),hl
+    call f_motor
     ld a,3                      ; into the expansion, bank 6's block 0
     ld (REG08_4),a
     ld hl,#4000
@@ -3362,6 +3376,11 @@ p_CAS_IN_OPEN:
     ld de,rs_fname
     ld hl,LADE_N
     call r_fos
+    call f_keep
+    push af
+    ld a,(f_drive)
+    call f_derr                 ; a disc error said
+    pop af
     inc a
     jr nz,.no
     ld hl,0
@@ -3378,6 +3397,243 @@ p_CAS_IN_OPEN:
     ld a,#0E
     or a
     ret
+
+;; f_fosset (p_init): drives A-D stepped no faster than AMSDOS's 12 ms a
+;; track while Lisp runs -- FutureOS's own SPECIFY for drive A is &B0, 10
+;; ms (its first byte per drive at FOS_SPEC; ROM B &C129); a 3" drive is
+;; rated for 12, and FutureOS's retries never seek again. p_fini, at
+;; (reset): FutureOS's back, the motors off. HL kept.
+FOS_SPEC    equ #BA50
+f_fosset:
+    push hl
+    ld hl,FOS_SPEC
+    ld de,f_spec
+    ld bc,4
+    ldir
+    ld hl,FOS_SPEC
+    ld b,4
+.s:
+    ld a,(hl)
+    cp #A0                      ; SRT, the top nibble: the higher, the
+    jr c,.k                     ;   faster (16 - SRT, 2 ms at 4 MHz)
+    and #0F
+    or #A0
+    ld (hl),a
+.k:
+    inc hl
+    djnz .s
+    pop hl
+    ret
+p_fini:
+    ld hl,f_spec
+    ld de,FOS_SPEC
+    ld bc,4
+    ldir
+    ld bc,#FA7E
+    xor a
+    out (c),a
+    ret
+f_spec:     defs 4,0
+
+;; f_derr: A = a drive (0-7), after a FutureOS call that used it -> if
+;; FutureOS gave up on the disc (rs_derrf: the resident part's fos_derr),
+;; "Drive A: disc error, track 29 sector &C8 (40 04 10)" said -- ST0 ST1
+;; ST2 -- or "write protected", "not ready", and carry; else no carry.
+;; AF, BC, HL lost.
+f_derr:
+    ld c,a
+    ld a,(rs_derrf)
+    or a
+    ret z
+    xor a
+    ld (rs_derrf),a
+    ld a,c
+    add a,"A"
+    ld (fd_m+6),a
+    ld hl,fd_m
+    call cat_puts
+    ld a,(rs_derr+1)            ; ST1: not writable
+    bit 1,a
+    ld hl,fd_wp
+    jr nz,.say
+    ld a,(rs_derr)              ; ST0: not ready
+    bit 3,a
+    ld hl,fd_nr
+    jr nz,.say
+    ld hl,fd_tr
+    call cat_puts
+    ld a,(rs_derr+3)            ; C, the track
+    call f_dec
+    ld hl,fd_se
+    call cat_puts
+    ld a,(rs_derr+5)            ; R, the sector
+    call f_hex
+    ld hl,fd_st
+    call cat_puts
+    ld hl,rs_derr
+    ld b,3
+.st:
+    ld a,(hl)
+    inc hl
+    call f_hex
+    ld a," "
+    dec b
+    jr z,.e
+    call TXT_OUTPUT
+    jr .st
+.e:
+    ld hl,fd_end
+.say:
+    call cat_puts
+    scf
+    ret
+fd_m:       db "Drive A: ",0
+fd_wp:      db "the disc is write protected",13,10,0
+fd_nr:      db "not ready -- no disc?",13,10,0
+fd_tr:      db "disc error, track ",0
+fd_se:      db " sector &",0
+fd_st:      db " (",0
+fd_end:     db ")",13,10,0
+;; f_wprot: before a write -- (out_drive)'s disc write protected? Then
+;; "Drive A: the disc is write protected" said, and carry. FutureOS's own
+;; check (ROM B &DC69, ST3 bit 6) shows a message of its own and goes to
+;; the desktop, with no way back to Lisp. SENSE DRIVE STATUS on the
+;; drive's controller: A-D &FB7E, E-H the Vortex's &FBF6. AF, BC, HL lost.
+f_wprot:
+    call f_motor
+    ld a,(out_drive)
+    ld h,a
+    and 3
+    ld l,a                      ; the unit
+    ld bc,#FB7E
+    bit 2,h
+    jr z,.c
+    ld c,#F6
+.c:
+    di
+    ld a,4                      ; SENSE DRIVE STATUS
+    call .out
+    ld a,l
+    call .out
+.in:
+    in a,(c)
+    add a,a                     ; RQM
+    jr nc,.in
+    inc c
+    in a,(c)                    ; ST3
+    ei
+    and #40                     ; write protected (no carry)
+    ret z
+    ld a,h
+    add a,"A"
+    ld (fd_m+6),a
+    ld hl,fd_m
+    call cat_puts
+    ld hl,fd_wp
+    call cat_puts
+    scf
+    ret
+.out:
+    push af
+.w:
+    in a,(c)
+    add a,a                     ; RQM
+    jr nc,.w
+    pop af
+    inc c
+    out (c),a
+    dec c
+    ret
+;; f_hex: A in two hex digits. f_dec: A (0-99) in decimal. AF lost.
+f_hex:
+    push af
+    rrca
+    rrca
+    rrca
+    rrca
+    call .n
+    pop af
+.n:
+    and #0F
+    add a,"0"
+    cp "9"+1
+    jr c,.o
+    add a,7
+.o:
+    jp TXT_OUTPUT
+f_dec:
+    push bc
+    ld b,"0"-1
+.t:
+    inc b
+    sub 10
+    jr nc,.t
+    add a,10+"0"
+    ld c,a
+    ld a,b
+    cp "0"
+    call nz,TXT_OUTPUT
+    ld a,c
+    pop bc
+    jp TXT_OUTPUT
+
+;; f_motor: before FutureOS touches a drive -- the motors on and, if they
+;; were off, a second for the drive to come up to speed: FutureOS waits
+;; only for its READY, and a real 3" drive was not ready to write then
+;; (Mike's 464 with its DDI-1, 2026-12-16: "Diskfehler St0:4.", FutureOS's
+;; own message, Lisp gone); the card's drive, a Gotek and MAME's are ready
+;; at once. Then they run on FM_RUN past the last access, as AMSDOS's:
+;; f_keep after each FutureOS call puts them on again (FutureOS leaves them
+;; as its &B97F says), p_tick switches them off. AF, HL lost; the
+;; interrupts on.
+FM_RUN      equ 500                 ; 5 s in p_tick's 1/100 s
+FM_SPIN     equ 100                 ; 1 s
+f_motor:
+    push bc
+    ld bc,#FA7E
+    ld a,#FF
+    di
+    out (c),a
+    ld hl,(f_mtime)
+    ld a,h
+    or l
+    ld hl,FM_RUN
+    jr nz,.on                   ; running: on for FM_RUN more
+    ld hl,FM_RUN+FM_SPIN
+.on:
+    ld (f_mtime),hl
+.w:
+    ei
+    di
+    ld hl,(f_mtime)
+    ei
+    ld bc,FM_RUN+1
+    or a
+    sbc hl,bc
+    jr c,.go                    ; spun up (or running already)
+    halt
+    jr .w
+.go:
+    pop bc
+    ret
+;; f_keep: after a FutureOS call -- the motors on again, for FM_RUN. All
+;; kept; the interrupts on.
+f_keep:
+    push af
+    push bc
+    push hl
+    ld bc,#FA7E
+    ld a,#FF
+    di
+    out (c),a
+    ld hl,FM_RUN
+    ld (f_mtime),hl
+    ei
+    pop hl
+    pop bc
+    pop af
+    ret
+f_mtime:    dw 0                    ; p_tick's ticks until the motors go off
 
 ;; f_name: B = a name's length, HL = the name -> rs_fname (user 0, the name
 ;; and extension upper case, blank-filled), f_drive; carry if it is one
@@ -3484,14 +3740,67 @@ f_reread:
     ld h,TURBO_A >> 8
     bit 1,(hl)
     ret nz                      ; not connected
+    ld a,(hl)
+    push af
+    push hl
     set 0,(hl)
+    call f_dirfit
+    pop hl
+    pop bc
+    jr nc,.fit
+    ld (hl),b                   ; not in one block: the directories as
+    ret                         ;   they are, the drive's tag as it was
+.fit:
+    call f_motor
     ld a,1                      ; (it sorts in &0000-&3FFF)
     ld (fos_low),a
     ld hl,GET_DIR
     call r_fosd
-    ld bc,#FA7E                 ; the motors off
-    xor a
-    out (c),a
+    call f_keep
+    ld a,(f_drive)              ; (whichever drive it was: the one asked
+    jp f_derr                   ;   for is the likely one)
+
+;; f_dirfit: would GET_DIR's buffer for every tagged drive fit one 16 KB
+;; block? Carry if not. It counts as GET_DIR does (ROM D &F4B0): 6 KB a
+;; tagged drive A-H, 24 KB each of the four after (TURBO_A+64...), 2 KB
+;; for the last, rounded up to whole blocks, and takes that many free
+;; blocks in a row (XRAM 1) from the top. One is &FE (bank 7's 2, free
+;; to FutureOS); two or more, under Lisp, are blocks Lisp uses and has
+;; left free to FutureOS (bank 0's, the output file's) -- and the block
+;; above them an image: with A, B and E tagged on Mike's 464 (2026-12-16)
+;; a (dir) was followed by "undefined function LOAD" and freezes. AF, BC,
+;; DE, HL lost.
+f_dirfit:
+    ld hl,TURBO_A
+    ld de,8
+    ld c,0
+    ld b,8
+.a:
+    bit 0,(hl)
+    jr z,.a1
+    ld a,c
+    add a,6
+    ld c,a
+.a1:
+    add hl,de
+    djnz .a
+    ld b,4
+.b:
+    bit 0,(hl)
+    jr z,.b1
+    ld a,c
+    add a,24
+    ld c,a
+.b1:
+    add hl,de
+    djnz .b
+    bit 0,(hl)
+    jr z,.c
+    inc c
+    inc c
+.c:
+    ld a,16
+    cp c                        ; (carry: more than 16 KB)
     ret
 
 ;; f_dir: f_drive's directory, as FutureOS buffers it -> f_cfg, its block;
@@ -3917,6 +4226,8 @@ p_CAS_OUT_OPEN:
     ldir
     ld a,(f_drive)
     ld (out_drive),a
+    call f_wprot                ; (said so)
+    jr c,.no
     call f_era                  ; an old one of the name gone now, before
     ld hl,0                     ;   anything is in bank 0's blocks (EWEG
     ld (out_pos),hl             ;   leaves directory data in free blocks)
@@ -3946,12 +4257,11 @@ p_CAS_OUT_CLOSE:
     ret z
     push ix
     call f_save
-    call nc,f_saymsg            ; why not, as AMSDOS says it
+    call nc,f_saywhy            ; why not, as AMSDOS says it
     push af
     xor a
     ld (out_open),a
-    ld bc,#FA7E                 ; the motors off
-    out (c),a
+    call f_keep
     pop af
     pop ix
     ret
@@ -4016,9 +4326,7 @@ f_save:
 .xok:
     inc hl
     djnz .x
-    ld bc,#FA7E                 ; the motor on
-    ld a,#FF
-    out (c),a
+    call f_motor
     call out_reg8
     call chg_off
     ld a,1                      ; (it writes in &0000-&3FFF)
@@ -4028,13 +4336,21 @@ f_save:
     call r_fos
     push af
     call chg_on
-    pop af
+    ld a,(out_drive)
+    call f_derr                 ; a disc error said: carry
+    pop bc
+    ld a,b
+    jr c,.said
     cp #FF
     jr nz,.err                  ; an error, 0-6, or &F0
     ld hl,SIDIR
     call r_fosb
-    scf
-    ret
+    ld a,(out_drive)
+    call f_derr
+    ccf
+    ret c
+.said:
+    ld a,#FE                    ; (said already)
 .err:
     or a                        ; (no carry; A the code)
     ret
@@ -4113,6 +4429,11 @@ f_vortex:
     ret
 ;; f_saymsg: A = TEISI's error code (0-6, &F0): "NAME.EXT not saved: why".
 ;; Carry clear after.
+f_saywhy:                       ; f_saymsg, but &FE: said already
+    cp #FE
+    jr nz,f_saymsg
+    or a
+    ret
 f_saymsg:
     push af
     ld hl,out_name+1
@@ -4231,15 +4552,16 @@ era_mark:
     ldir
     ld a,(f_drive)
     ld (out_drive),a
+    call f_wprot                ; (said so)
+    jr c,.wp
     call f_era
-    ld bc,#FA7E
-    ld a,#FF
-    out (c),a
+    call f_motor
     ld hl,SIDIR
     call r_fosb
-    ld bc,#FA7E
-    xor a
-    out (c),a
+    call f_keep
+    ld a,(out_drive)
+    call f_derr
+.wp:
     pop bc
     pop hl
     ret
@@ -4271,6 +4593,7 @@ p_EDIT_6128:
 ;; on paper 0 in FutureOS's colours; inks 2-15 as the firmware sets them
 ;; (without its flashing)
 p_init:
+    call f_fosset
     push hl
     ld a,1
     ld b,a

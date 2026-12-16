@@ -906,6 +906,29 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   block &FE (FutureOS marks no DIR block in XRAM): never read one drive
   alone with the others untagged. repl.lua's `!disc N K file` changes
   MAME's flopK.
+  **A real 3" drive** (2026-12-16, Mike's 464, a real DDI-1 as A, the
+  card's drive on &FBF6 as E, nothing at ROM 7 -- board A): 1.3.1 read
+  files but died at hwtest's first write in FutureOS's own "Diskfehler"
+  box (St0 &4x; the rest off Lisp's 80-column screen). Now (after the
+  build, not in a release yet): the motor on with a second's spin-up
+  and a 5 s run-on (`f_motor`, `f_keep`, `p_tick`); drives A-D stepped
+  at 12 ms, not FutureOS's &B0 (10 ms: its SPECIFY bytes at &BA50, put
+  back by `p_fini` at `(reset)`); FutureOS's disc-error vector &BB9C
+  (after nine immediate tries, ROM B &E6C0) pointed at `fos_derr` for
+  each `r_fos` call -- "Drive A: disc error, track T sector &S (ST0 ST1
+  ST2)", Lisp goes on; write protection asked first (`f_wprot`:
+  FutureOS's own check goes to its desktop); and `(dir)` skips GET_DIR
+  when the tagged drives need more than one 16 KB block (`f_dirfit`:
+  with three drives read it took two free blocks in a row, which under
+  Lisp are Lisp's own -- "undefined function LOAD" after a `(dir)`).
+  hwtest 7 yes on the real drive with only A read on the desktop. **With
+  A and the Gotek B both read, `(load "hwtest")` crashed** (no ESC; the
+  card saw Lisp running): not found yet, MAME's two drives pass. The
+  card's console ('d', 'n') tells Lisp from FutureOS while the CPC
+  hangs: ROM selects stand still in Lisp. MAME: a read-only .dsk is a
+  write-protected disc; a sector's ID changed in the .dsk is a disc
+  error; `tools/fos/run.sh` with REPL_LUA taps for &FA7E and &FB7F
+  logs motor and FDC commands with times.
 * **`cd` and `(dir "b:")` on every disc port** (2026-11-19, Mike: "did
   you update all ports consistently?"): `(cd "b:")` -> T/NIL, `(cd)` ->
   "A:" (TRS-80: NIL until one is chosen: LDOS searches every drive),
