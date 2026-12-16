@@ -1170,8 +1170,21 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     microseconds). Now `fd_wait` (unsigned ticks), a second's spin-up,
     15 ms of head settling after a seek, half a second before a retry
     after "not ready"; `(dir)` says "Drive A: the disc cannot be read".
-    Then `(hwtest)` 9 yes: **check 3, writing, says "cannot open"** --
-    open: what happens to a write on the real drive (reads all work).
+    Then `(hwtest)` 9 yes, **check 3 "cannot open"**: the motors' 2 s
+    were counted from a transfer's *start*, and a real one outlasted
+    them -- a second's spin-up plus a 30-track seek (HWTEST.LSP is on
+    tracks 29-30, the directory on 1) at **the boot program's SPECIFY:
+    &0F &FF** (32 ms a step, a head load of ~0.5 s; Lisp sends none);
+    the motors stopped as the head arrived, and the retries never
+    started them again. Only after a pause with the head far out: a
+    `save` after `(dir)` worked. Now (fd_motor, fd_keep) 5 s as AMSDOS,
+    set again before every try and after every transfer; five tries,
+    a failed seek one of them; fd_go senses whatever was pending and
+    passes by interrupts that are not its seek's end; fd_in waits out a
+    transfer; and **a disc failure says itself** (fd_err: "Drive A:
+    write fail, track 31 sector 7 (40 10 00)", "disc missing", "disc is
+    write protected"). ZEsarUX's pcw_boot.rom is the real boot program
+    (275 bytes) -- read it for what the PCW leaves set.
     ZEsarUX lost libSDL-1.2 in an OS upgrade the same day: Ubuntu's
     libsdl1.2debian is unpacked in ~/claude/spectrum/zesarux/lib, which
     zx.py and pcw.py put on LD_LIBRARY_PATH.

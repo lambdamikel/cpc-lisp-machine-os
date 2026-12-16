@@ -140,7 +140,7 @@ m_init:
 
 ;; m_tick: the interrupt's work, 50 times a second, from the resident part
 ;; (AF, BC, DE, HL, IX saved there): the drives' motors stopped once they
-;; have been idle 2 s (RS_MOTOR), the keys. (The clock is the resident
+;; have been idle 5 s (RS_MOTOR, fdc.asm's FD_RUN), the keys. (The clock is the resident
 ;; part's, the sound page B's.) IY and the alternate registers are not
 ;; touched.
 m_tick:

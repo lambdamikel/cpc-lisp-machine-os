@@ -3,7 +3,7 @@
 ;; transfer (a byte every 32 us: the interrupt's work would lose one), the
 ;; ticks they miss counted all the same (port &F4: the clock loses none).
 ;; A transfer's end is the terminal count (port &F8's commands 5 and 6).
-;; The motors (both drives' at once) go on for a transfer and off 2 s after
+;; The motors (both drives' at once) go on for a transfer and off 5 s after
 ;; the last (RS_MOTOR, which page A's tick counts down).
 ;;
 ;; A drive's sectors are counted from track 0 side 0's first: a logical
@@ -36,18 +36,27 @@ fd_seek:    db #0F              ; SEEK
 fd_su:      db 0
 fd_ncn:     db 0
 fd_sis:     db 8                ; SENSE INTERRUPT STATUS
+fd_what:    db 0                ; what was tried: 0 a read, 1 a write, 2 a seek
+
+FD_RUN      equ 250             ; the motors on 5 s after a command (50ths)
+FD_TRIES    equ 5
 
 ;; fd_motor: the motors on, and up to speed (a second, as AMSDOS waits) if
-;; they were off; off 2 s after this. All but AF kept. The test and the
-;; setting go together, the interrupts off: the tick may stop the motors
-;; in between. (The wait was none at all until 2026-12-15: 150 ticks added
-;; to a byte and compared as signed -- the emulators' drives are ready at
-;; once, a real PCW's 3" drive is not: (dir) found nothing, load failed.)
+;; they were off; off 5 s after the last command, as AMSDOS's (RS_MOTOR,
+;; which page A's tick counts down: set again before every try and after
+;; every transfer). All but AF kept. The test and the setting go together,
+;; the interrupts off: the tick may stop the motors in between.
+;; (2026-12-15, Mike's real 8256: the wait was none at all -- 150 ticks
+;; added to a byte and compared as signed; then the 2 s, counted from a
+;; transfer's start, ran out on the way -- a second's spin-up and a seek
+;; of 30 tracks at the boot program's 32 ms a step, and the motors stopped
+;; as the head arrived; the tries after never started them again. The
+;; emulators' drives are ready at once and seek in no time.)
 fd_motor:
     di
     ld a,(RS_MOTOR)
     push af
-    ld a,100
+    ld a,FD_RUN
     ld (RS_MOTOR),a
     ld a,SC_MOTON               ; (on again, whatever the tick did)
     out (P_SYS),a
@@ -59,6 +68,19 @@ fd_motor:
     call fd_wait
     ld a,150
     jp fd_wait
+
+;; fd_keep: the motors' 5 s counted from now, if they are running. All but
+;; AF kept; the interrupts on.
+fd_keep:
+    di
+    ld a,(RS_MOTOR)
+    or a
+    jr z,.off
+    ld a,FD_RUN
+    ld (RS_MOTOR),a
+.off:
+    ei
+    ret
 
 ;; fd_wait: A = 1/300 s (255 at most) -> waited, the interrupts on. All but
 ;; AF kept.
@@ -94,7 +116,11 @@ fd_rw:
     ld (fd_n),a
     ld (fd_ls),hl
     ld (fd_buf),de
-    call fd_motor
+    call .l
+    push af
+    call fd_keep                ; (5 s from the end)
+    pop af
+    ret
 .l:
     ld a,(fd_n)
     or a
@@ -154,19 +180,28 @@ fd_chs:
 
 ;; fd_xfer: C = cylinder, D = head, E = first sector, B = how many ->
 ;; read into or written from (fd_buf), which moves past them; carry if it
-;; went (three tries, the drive recalibrated before the last)
+;; went. Five tries, the motors on for each, the drive recalibrated before
+;; the last three; a failed seek is a failed try. The last failure is said
+;; (fd_err).
 fd_xfer:
-    ld a,3
+    ld a,FD_TRIES
     ld (fd_try),a
 .again:
+    call fd_motor
+    ld a,c
+    ld (fd_cyl),a
+    ld a,e
+    ld (fd_sec),a
+    ld a,2
+    ld (fd_what),a              ; (a seek, should it fail)
     push bc
     push de
     call fd_to                  ; the head there
     pop de
     pop bc
-    jp nc,.fail
-    ld a,c
-    ld (fd_cyl),a
+    jp nc,.bad
+    ld a,(fd_op)
+    ld (fd_what),a
     ld a,d
     ld (fd_head),a
     add a,a
@@ -175,7 +210,6 @@ fd_xfer:
     or (hl)
     ld (fd_hu),a
     ld a,e
-    ld (fd_sec),a
     add a,b
     dec a
     ld (fd_eot),a
@@ -249,9 +283,13 @@ fd_xfer:
     scf
     ret
 .bad:
+    ld a,(fd_what)
+    dec a
+    jr nz,.nwp
     ld a,(fd_r+1)
-    and 2                       ; not writable: no use trying again
+    and 2                       ; a write, not writable: no use trying again
     jr nz,.fail
+.nwp:
     ld a,(fd_r)
     and 8                       ; not ready: give the drive half a second
     ld a,150
@@ -261,9 +299,9 @@ fd_xfer:
     dec a
     ld (fd_try),a
     jr z,.fail
-    cp 1
-    jp nz,.again
-    ld hl,fd_cyls               ; the last try: from track 0
+    cp FD_TRIES-1
+    jp nc,.again                ; the second try as the first,
+    ld hl,fd_cyls               ;   the rest from track 0
     ld a,(fd_unit)
     add a,l
     ld l,a
@@ -274,8 +312,103 @@ fd_xfer:
     jp .again
 .fail:
     ei
+    call fd_err
     or a
     ret
+
+;; fd_err: the last try failed too -> said, as AMSDOS says it, with the
+;; controller's status bytes for whoever looks into it: "Drive A: read
+;; fail, track 31 sector 7 (40 10 00)". All kept but AF.
+fd_err:
+    push bc
+    push de
+    push hl
+    call f_nl
+    ld hl,fd_m_drv
+    call f_str
+    ld a,(fd_unit)
+    add a,'A'
+    call f_out
+    ld hl,fd_m_nr
+    ld a,(fd_r)
+    and 8
+    jr nz,.what                 ; not ready
+    ld a,(fd_what)
+    ld hl,fd_m_rd
+    or a
+    jr z,.what
+    ld hl,fd_m_sk
+    cp 2
+    jr z,.what
+    ld hl,fd_m_wp
+    ld a,(fd_r+1)
+    and 2
+    jr nz,.what
+    ld hl,fd_m_wr
+.what:
+    call f_str
+    ld hl,fd_m_trk
+    call f_str
+    ld a,(fd_cyl)
+    ld l,a
+    ld h,0
+    call fc_num
+    ld a,(fd_what)
+    cp 2
+    jr z,.st
+    ld hl,fd_m_sec
+    call f_str
+    ld a,(fd_sec)
+    ld l,a
+    ld h,0
+    call fc_num
+.st:
+    ld hl,fd_m_st
+    call f_str
+    ld a,(fd_r)
+    call fd_hex
+    ld a,' '
+    call f_out
+    ld a,(fd_r+1)
+    call fd_hex
+    ld a,' '
+    call f_out
+    ld a,(fd_r+2)
+    call fd_hex
+    ld a,')'
+    call f_out
+    call f_nl
+    pop hl
+    pop de
+    pop bc
+    ret
+fd_m_drv:   db "Drive ",0
+fd_m_nr:    db ": disc missing",0
+fd_m_wp:    db ": disc is write protected",0
+fd_m_rd:    db ": read fail",0
+fd_m_wr:    db ": write fail",0
+fd_m_sk:    db ": seek fail",0
+fd_m_trk:   db ", track ",0
+fd_m_sec:   db " sector ",0
+fd_m_st:    db " (",0
+
+;; fd_hex: A in two hex digits to the screen. All kept but AF.
+fd_hex:
+    push af
+    rrca
+    rrca
+    rrca
+    rrca
+    call .d
+    pop af
+.d:
+    and 15
+    add a,'0'
+    cp '9'+1
+    jr c,.o
+    add a,7
+.o:
+    jp f_out
 
 ;; fd_to: C = a cylinder -> fd_unit's head there (recalibrated first if
 ;; where it is is not known); carry if it went. B, DE, HL lost.
@@ -332,27 +465,66 @@ fd_to:
     ret
 
 ;; fd_go: HL = a SEEK or RECALIBRATE command, B its bytes, C the cylinder
-;; it ends on -> sent, its end awaited (some 3 s at most, the interrupts
-;; on); carry if it ended normally there. A, B, HL lost.
+;; it ends on -> sent, its end awaited (some 5 s at most, the interrupts
+;; on); carry if it ended normally there. A, B, DE, HL lost. Whatever the
+;; controller had pending is sensed and dropped first, and an interrupt
+;; that is not this drive's seek ending (a ready line changing) is passed
+;; by, as AMSDOS does.
 fd_go:
+    push bc
+    push hl
+    call fd_drain
+    pop hl
+    pop bc
     di
     call fd_out
     ei
-    ld hl,0
+    ld de,0
     ld b,6
 .w:
     in a,(P_SYS)
     and #20
     jr nz,.int
-    dec hl
-    ld a,h
-    or l
+.n:
+    dec de
+    ld a,d
+    or e
     jr nz,.w
     djnz .w
-    ei
+    ld a,#FF                    ; (no end: no carry)
+    ld (fd_r),a
+    ld (fd_r+1),a
     or a
     ret
 .int:
+    push bc
+    push de
+    call fd_sense               ; A = ST0
+    pop de
+    pop bc
+    cp #80
+    jr z,.n                     ; nothing after all
+    bit 5,a
+    jr z,.n                     ; not a seek's end
+    ld l,a
+    and 3
+    ld h,a
+    ld a,(fd_unit)
+    cp h
+    jr nz,.n                    ; the other drive's
+    ld a,l
+    and #D8                     ; abnormal, not ready, no track 0:
+    ret nz                      ;   no carry
+    ld a,(fd_r+1)               ; the cylinder it is on
+    cp c
+    scf
+    ret z
+    or a
+    ret
+
+;; fd_sense: SENSE INTERRUPT STATUS -> A = ST0 (&80: nothing was
+;; pending), fd_r+1 the cylinder. B, HL lost; the interrupts on.
+fd_sense:
     di
     ld hl,fd_sis
     ld b,1
@@ -360,14 +532,23 @@ fd_go:
     call fd_in
     ei
     ld a,(fd_r)
-    and #F8
-    cp #20                      ; seek end, normal
-    ret nz
-    ld a,(fd_r+1)               ; the cylinder it is on
-    cp c
-    scf
+    ret
+
+;; fd_drain: whatever the controller has to say sensed and dropped (a
+;; drive's ready line changed, a seek nobody waited for ended). A, B, HL
+;; lost.
+fd_drain:
+    ld b,8
+.l:
+    in a,(P_SYS)
+    and #20
     ret z
-    or a
+    push bc
+    call fd_sense
+    pop bc
+    cp #80
+    ret z
+    djnz .l
     ret
 
 ;; fd_out: HL = command bytes, B = how many -> to the controller. A lost.
@@ -388,17 +569,20 @@ fd_out:
     in a,(P_FDCDAT)
     jr fd_out
 ;; fd_in: the controller's result bytes -> fd_r (up to 7, the rest
-;; dropped). A, B, HL lost.
+;; dropped); a transfer not ended yet is waited for, a byte it still
+;; offers dropped. A, B, HL lost.
 fd_in:
     ld hl,fd_r
     ld b,7
 .r:
     in a,(P_FDCST)
     rlca
-    jr nc,.r
+    jr nc,.r                    ; (RQM)
     rlca
-    ret nc                      ; it wants a command: all read
+    jr nc,.cmd                  ; (DIO) it wants a byte
+    rlca                        ; (EXM) a transfer's byte still:
     in a,(P_FDCDAT)
+    jr c,.r                     ;   dropped
     ld (hl),a
     ex (sp),hl
     ex (sp),hl
@@ -408,3 +592,7 @@ fd_in:
     dec b
     inc hl
     jr .r
+.cmd:
+    rlca                        ; a transfer wanting one more: its end
+    jr c,.r                     ;   (an overrun) awaited
+    ret                         ; else a command: all read
