@@ -29,10 +29,9 @@ first way: it starts the CPC's own firmware beside FutureOS.)
 * `cpclispfos-n.dsk` in **any FutureOS drive**: a real or Gotek drive
   A or B, the LambdaSpeak card's drive (A at &FB7E, or E as a Vortex
   drive)... The images load from the drive `LISP.64K` came from.
-* **Read only the drive you start it from** on the desktop: with a real
-  drive A and a Gotek B both read, `(load "hwtest")` crashed Lisp on
-  Mike's 464 (2026-12-16; not understood yet, and MAME's two drives
-  pass).
+* **On Revaldinho's card in configuration 8** (a 464), FutureOS's bank
+  3 is the base RAM's shadow: Lisp keeps FutureOS out of it while it
+  runs (below, *A real 3" drive*).
 
 ## Using it
 
@@ -73,7 +72,7 @@ and `LISP.64K` again, `(load "hwtest")`, `(hwtest2)`.
 | MAME, 464 and 6128 | FutureOS's ROMs in the ROM box, 576K, `tools/fos/run.sh` | `(hwtest)` 7 yes, files, graphics, sound (the AY's writes timed against the firmware's), `M:`, `(reset)` and restarts |
 | Mike's 6128 | Revaldinho's card in configuration 0; FutureOS from the LambdaSpeak 4 card's slots (its 664/6128 firmware); the disc on the card's drive E and on the Gotek as A | 2026-11-19: hwtest 7 yes, `(rose)`, `(tune)`, `(say)`, `save` and `load` on E and A, `cd`, `dir`, `(reset)`, `(hwtest2)` |
 | Mike's 464 | the 1.0 ROM; Revaldinho's card in configuration 8; FutureOS from the card's slots (its 464 firmware); the disc in the card's drive as A | 2026-11-20: hwtest 7 yes, `(rose)`, `(say)`, three starts with `(reset)` between, `(hwtest2)`, `save` and `load` of everything hwtest defined; then the checksum's build too |
-| Mike's 464 | as above, but a **real DDI-1 drive as A** (the card's drive moved to E, &FBF6, nothing at ROM 7); the disc written by PCWCOPY | 2026-12-16: hwtest 7 yes -- after the fixes below; 1.3.1 died at the first write |
+| Mike's 464 | as above, but a **real DDI-1 drive as A** (the card's drive moved to E, &FBF6, nothing at ROM 7); the disc written by PCWCOPY | 2026-12-16: hwtest 7 yes, also after a `(dir)` -- after the fixes below; 1.3.1 died at the first write, and after a `(dir)` |
 
 The 664 is untried.
 
@@ -207,21 +206,33 @@ garbage: no way back. What Lisp does now:
   own (ROM B &DC69, ST3, then a message and the desktop), so `f_wprot`
   asks SENSE DRIVE STATUS before `open` for output and `delete-file`.
   Tested in MAME with a sector's ID changed and a read-only image.
-* **`(dir)` and three drives read**: GET_DIR (ROM D &F4B0) takes 6 KB a
-  tagged drive A-H (24 KB for each of the four after), rounded up to
-  16 KB blocks, as free blocks in a row from the top of XRAM. One block
-  is &FE; two or more, under Lisp, can only be blocks Lisp holds (bank
-  0's, its output file's) and the image above them. After A, B and the
-  card's E were read on the desktop, a `(dir)` was followed by
-  "undefined function LOAD" and freezes (2026-12-16). `f_dirfit` counts
-  the same way and skips the re-read when it would need more than one
-  block: `(dir)` then lists what FutureOS has.
+* **`(dir)` and bank 3**: after a `(dir)`, `load` said "undefined
+  function LOAD", and there were freezes and garbage on the screen.
+  `(peek #xB859)` showed why: 223, drive A's directory in &DF, bank 3's
+  block 3. GET_DIR (ROM D &F4B0) frees the directories' block (&FE,
+  XRAM 3), keeps &0000-&3FFF in the first free block from the top (ROM
+  C &CFD5: &FE again), then takes the next one down for the new
+  directories. Under Lisp every block above bank 3 is Lisp's (&11), so
+  that was bank 3's block 3: real RAM in MAME, but on Revaldinho's card
+  in configuration 8 the base RAM's shadow. Now `f_reread` lends
+  GET_DIR Lisp's own low block (`rs_lowbc`, &FC at the start: r_fos
+  keeps &0000-&3FFF there for TEISI): GET_DIR keeps the low RAM in &FE
+  and puts the directories in &FC, and Lisp's low block becomes &FE --
+  the two swap once and stay. `p_init` takes &FE if a `(dir)` before a
+  `(reset)` left the directories in &FC, and `p_fini` marks them for
+  FutureOS at `(reset)`. LISP.64K marks bank 3's blocks Lisp's (&11)
+  too, while it runs. And `f_dirfit` skips the re-read if the tagged
+  drives need more than one block (6 KB a drive A-H, 24 for each of the
+  four after, rounded up to 16 KB): `(dir)` then lists what FutureOS
+  has. Passed on Mike's 464: `(dir)` first, then `(load "hwtest")`,
+  `(hwtest)` 7 yes, `(dir)`; `(list (peek #xB8C0) (peek #xB9EC) (peek
+  #xB9EE))` said (252 3 17).
 
 Which of the first two cured the write is not known: both went in
-together, and hwtest passed with drive A alone read. With A and the
-Gotek as B read, `(load "hwtest")` crashed with no ESC (the card saw
-Lisp running, not FutureOS; the motor's run-on ended normally) -- still
-to be found.
+together. Before the bank 3 fix, with A and the Gotek as B read on the
+desktop and Lisp started from B, `(cd "a:")` then `(load "hwtest")`
+crashed with no ESC (the card saw Lisp running, not FutureOS) -- not
+tried again since.
 
 ## Files
 

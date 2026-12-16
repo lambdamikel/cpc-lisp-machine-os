@@ -639,7 +639,6 @@ r_romfont:
 r_reset:
     di
     call to_page
-    call #C000+3*NFW+6          ; (p_fini: the drives as FutureOS had them)
     ld hl,FOS_KEEP0
     ld de,#0000
     ld bc,#0100
@@ -648,7 +647,8 @@ r_reset:
     ld de,XRAM_C4
     ld bc,32
     ldir
-    call to_main
+    call #C000+3*NFW+6          ; (p_fini: the drives as FutureOS had them,
+    call to_main                ;   the directories' block marked)
     ld a,(rs_ramchar)           ; FutureOS's ROM byte for its text (r_fos
     ld (RAMCHAR),a              ;   gives it ours, lower ROM out: after a
                                 ;   file call its dialogs read the glyphs
@@ -819,7 +819,8 @@ fos_vec:    dw 0
 ;; may use it as a sector buffer; the call runs on FutureOS's own stack,
 ;; where LISP.64K found it (TEISI's calls go deep).
 ;; With fos_low set, for TEISI, &0000-&3FFF -- Lisp's symbols and cells --
-;; waits in a block of its own too (LOW_CFG): TEISI writes there (MAME,
+;; waits in a block of its own too (LOW_CFG, then whichever of &FC and
+;; &FE the directories are not in: f_reread): TEISI writes there (MAME,
 ;; 2026-11-19). Our interrupt (IM 1, &0038) is put back after: FutureOS's
 ;; functions may leave its own. BC, DE, HL, IX, IY and the alternate
 ;; registers lost. r_fosb, r_fosd: the same in FutureOS's ROM B, ROM D.
@@ -856,7 +857,7 @@ r_fos_rom:
     ld a,(fos_low)
     or a
     jr z,.nolow
-    ld bc,#7F00+LOW_CFG
+    ld bc,(rs_lowbc)
     out (c),c
     ld hl,#0000
     ld de,#4000
@@ -896,7 +897,7 @@ fos_back:
     ld a,(fos_low)
     or a
     jr z,.nolow2
-    ld bc,#7F00+LOW_CFG
+    ld bc,(rs_lowbc)
     out (c),c
     ld hl,#4000
     ld de,#0000
@@ -918,6 +919,7 @@ fos_back:
 fos_sp:     dw 0
 fos_romw:   dw 0
 fos_low:    db 0                ; 1: keep &0000-&3FFF too, for this call
+rs_lowbc:   dw #7F00+LOW_CFG    ; where: &FC or &FE (the page's f_reread)
 fos_a:      db 0
 fos_rom:    db 0
 

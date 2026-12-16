@@ -3406,6 +3406,16 @@ p_CAS_IN_OPEN:
 FOS_SPEC    equ #BA50
 f_fosset:
     push hl
+    ld a,(FOS_DIRBLK)           ; the directories in &FC (a (dir) before a
+    cp #FC                      ;   (reset) put them there: f_reread)? Then
+    jr nz,.low                  ;   Lisp's low block is &FE, and &FC
+    ld a,#FE                    ;   FutureOS's (3), as its marks said
+    ld (rs_lowbc),a             ;   before LISP.64K marked Lisp's
+    ld a,3
+    ld (XRAM_C4+28),a
+    ld a,#11
+    ld (XRAM_C4+30),a
+.low:
     ld hl,FOS_SPEC
     ld de,f_spec
     ld bc,4
@@ -3429,6 +3439,16 @@ p_fini:
     ld de,FOS_SPEC
     ld bc,4
     ldir
+    ld a,(FOS_DIRBLK)           ; the directories moved to &FC (f_reread):
+    cp #FC                      ;   so FutureOS's marks say, with XRAM as
+    jr nz,.d                    ;   it was before Lisp put back
+    ld a,3
+    ld (XRAM_C4+28),a
+    ld hl,XRAM_C4+30
+    cp (hl)
+    jr nz,.d
+    ld (hl),1
+.d:
     ld bc,#FA7E
     xor a
     out (c),a
@@ -3751,15 +3771,65 @@ f_reread:
     ld (hl),b                   ; not in one block: the directories as
     ret                         ;   they are, the drive's tag as it was
 .fit:
+    push hl
+    push bc                     ; (the tag, for .as)
+    ld a,(FOS_DIRBLK)           ; the directories in &FC or &FE, and Lisp's
+    ld b,a                      ;   low block the other (below)? Else not
+    ld a,(rs_lowbc)             ;   read again: as they are
+    ld c,a
+    xor b
+    cp 2
+    jr nz,.as
+    ld a,b
+    or c
+    cp #FE
+    jr z,.pair
+.as:
+    pop bc
+    pop hl
+    ld (hl),b                   ; (the tag as it was)
+    ret
+.pair:
+    pop hl
+    pop hl
+    ld a,b
+    ld (f_olddir),a
     call f_motor
-    ld a,1                      ; (it sorts in &0000-&3FFF)
-    ld (fos_low),a
-    ld hl,GET_DIR
-    call r_fosd
+    call f_lowx                 ; Lisp's low block lent: free to FutureOS
+    ld (hl),1
+    ld hl,GET_DIR               ; (no fos_low: GET_DIR keeps &0000-&3FFF
+    call r_fosd                 ;   itself, in the block it takes first)
     call f_keep
+    ld a,(FOS_DIRBLK)           ; the directories went into the lent block?
+    ld hl,rs_lowbc
+    cp (hl)
+    jr nz,.same
+    ld a,(f_olddir)             ; then Lisp's is the one they left
+    ld (hl),a
+.same:
+    call f_lowx
+    ld (hl),#11                 ; Lisp's again
     ld a,(f_drive)              ; (whichever drive it was: the one asked
     jp f_derr                   ;   for is the likely one)
+;; f_lowx: HL = XRAM's byte for Lisp's low block (&FC: 28, &FE: 30). AF lost.
+f_lowx:
+    ld a,(rs_lowbc)
+    and 3
+    add a,(XRAM_C4+28) and #FF
+    ld l,a
+    ld h,XRAM_C4 >> 8
+    ret
+f_olddir:   db 0
+FOS_DIRBLK  equ #B8C0               ; the directories' block (its configuration)
 
+;; (The directories' block. Before a (dir), FutureOS keeps the drives'
+;; directories in &FE, bank 7's block 2, marked 3 in XRAM. GET_DIR
+;; allocates a new buffer before it lets the old one go, from the top
+;; down: Lisp holds every block above bank 3 (&11), so it took bank 3's
+;; block 3 (&DF) -- real RAM in MAME, but on Revaldinho's card in
+;; configuration 8 (Mike's 464) bank 3 is the base RAM's shadow: after
+;; a (dir) "undefined function LOAD", freezes, garbage on the screen,
+;; 2026-12-16. With &FE marked free for the call it takes &FE again.)
 ;; f_dirfit: would GET_DIR's buffer for every tagged drive fit one 16 KB
 ;; block? Carry if not. It counts as GET_DIR does (ROM D &F4B0): 6 KB a
 ;; tagged drive A-H, 24 KB each of the four after (TURBO_A+64...), 2 KB

@@ -918,12 +918,20 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   each `r_fos` call -- "Drive A: disc error, track T sector &S (ST0 ST1
   ST2)", Lisp goes on; write protection asked first (`f_wprot`:
   FutureOS's own check goes to its desktop); and `(dir)` skips GET_DIR
-  when the tagged drives need more than one 16 KB block (`f_dirfit`:
-  with three drives read it took two free blocks in a row, which under
-  Lisp are Lisp's own -- "undefined function LOAD" after a `(dir)`).
-  hwtest 7 yes on the real drive with only A read on the desktop. **With
-  A and the Gotek B both read, `(load "hwtest")` crashed** (no ESC; the
-  card saw Lisp running): not found yet, MAME's two drives pass. The
+  when the tagged drives need more than one 16 KB block (`f_dirfit`).
+  **"undefined function LOAD" after a `(dir)`** was GET_DIR putting the
+  directories in bank 3's block 3 (&DF; `(peek #xB859)` = 223 on Mike's
+  464): it frees &FE, keeps &0000-&3FFF in the first free block from the
+  top (&FE again, ROM C &CFD5), then takes the next one down -- below
+  all of Lisp's, bank 3, which on Revaldinho's card in configuration 8
+  is the base RAM's shadow (MAME's 576K has a real bank 3: it passed).
+  Now f_reread lends GET_DIR Lisp's low block (`rs_lowbc`, &FC, r_fos's
+  keeping place for TEISI) -- the directories go there and Lisp takes
+  &FE (they swap once); p_init and p_fini keep the marks right across
+  `(reset)`; LISP.64K marks bank 3 Lisp's while it runs. Passed on
+  Mike's 464: `(dir)` first, hwtest 7 yes, (252 3 17) from the peeks.
+  Before that fix, with A and the Gotek B read and Lisp from B, `(load
+  "hwtest")` crashed (no ESC; the card saw Lisp running): not retried. The
   card's console ('d', 'n') tells Lisp from FutureOS while the CPC
   hangs: ROM selects stand still in Lisp. MAME: a read-only .dsk is a
   write-protected disc; a sector's ID changed in the .dsk is a disc

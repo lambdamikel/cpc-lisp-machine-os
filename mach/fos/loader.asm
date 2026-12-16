@@ -241,8 +241,11 @@ fm_build:
 ;; the blocks Lisp keeps, as XRAM indices (4 x bank + block): the images
 ;; (block 3 of banks 0-2, 4-6), the page (bank 7's 3), the buffers' block
 ;; (7's 1), the input file's (6's 0-2), the low RAM's keeping (7's 0); not
-;; the output file's (0's 0-2: TEISI writes from there)
-lr_mine:    db 3,7,11,19,23,27,31,29,24,25,26,28,#FF
+;; the output file's (0's 0-2: TEISI writes from there); and bank 3,
+;; which Lisp does not use: on Revaldinho's card in configuration 8 it is
+;; the base RAM's shadow, and FutureOS took its block 3 for the drives'
+;; directories under Lisp (2026-12-16; f_reread)
+lr_mine:    db 3,7,11,19,23,27,31,29,24,25,26,28,12,13,14,15,#FF
 ;; the RAM disc's: blocks 0-2 of banks 1, 2, 4 and 5 (bank 3 is the base
 ;; RAM's shadow on Revaldinho's card in configuration 8), where free
 lr_units:   db 4,5,6,8,9,10,16,17,18,20,21,22,#FF
