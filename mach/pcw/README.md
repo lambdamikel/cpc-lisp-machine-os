@@ -65,7 +65,7 @@ as the disc it describes (FlashFloppy), or a second 3" drive (a copy of a
 real disc).
 
 1. On the Gotek's stick: `pcwcopy.dsk` and the PCW images
-   (`cpc-lisp-1.3.1-pcw.dsk` and `-pcw-classics.dsk` from the release, or
+   (`cpc-lisp-1.3.2-pcw.dsk` and `-pcw-classics.dsk` from the release, or
    `discs/pcw/`). The Gotek is the CPC's drive B, the 3" drive A. On a
    464 with the LambdaSpeak 4 card, take the card out: its disc drive
    answers on the DDI-1's ports.

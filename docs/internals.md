@@ -1,4 +1,4 @@
-# CPC Lisp 1.3.1 -- the internals in detail
+# CPC Lisp 1.3.2 -- the internals in detail
 
 *A Lisp machine for the Amstrad CPC*
 

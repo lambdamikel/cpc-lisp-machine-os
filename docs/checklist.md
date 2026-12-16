@@ -1,4 +1,4 @@
-# CPC Lisp 1.3.1 -- what is done, what is to come
+# CPC Lisp 1.3.2 -- what is done, what is to come
 
 *A Lisp machine for the Amstrad CPC*
 

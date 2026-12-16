@@ -1,4 +1,4 @@
-# CPC Lisp 1.3.1
+# CPC Lisp 1.3.2
 
 *A Lisp machine for the Amstrad CPC*
 
@@ -46,7 +46,7 @@ graphics, one voice on the link port, TI-OS's AppVars as files. A Z80 at
 Plus*](#on-the-ti-84-plus), below, with photos; screenshots
 [below](#screenshots)).
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the Amstrad CPC
     library ROMs 4 5 6 3
     6402 cells free
@@ -355,7 +355,7 @@ and a RAM disc `M:` of 399 KB in its free blocks -- which also holds
 far arrays (`make-far-array`, `far-ref`) and programs loaded with
 `(load "m:big" :lazy t)`, each function read in when first called.
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the Amstrad CPC, 512K
     library ROMs 1 2 3 4
     5521 cells free
@@ -364,7 +364,7 @@ far arrays (`make-far-array`, `far-ref`) and programs loaded with
 KB: everything but the compiler, without a RAM disc, and with about 2400
 cells.
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the Amstrad CPC, 128K
     library ROMs 1 2 3 4
     2430 cells free
@@ -406,7 +406,7 @@ through FutureOS's own routines -- from any of its drives. It needs a
     (reset)         back to FutureOS's desktop, the drives still read;
                     to start again: D, tag LISP.64K, X
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the Amstrad CPC on FutureOS
     library ROMs 1 2 3 4
     4713 cells free
@@ -422,7 +422,12 @@ noticeably quicker than the firmware's. `LISP.64K` checks each image it
 loads and names a damaged one on the desktop. It passed on Mike's 6128
 (2026-11-19) and 464 (2026-11-20): `(hwtest)` 7 yes, graphics, sound,
 speech, files on the Gotek and on the LambdaSpeak card's drives, three
-starts with `(reset)` between. [`mach/fos/README.md`](mach/fos/README.md)
+starts with `(reset)` between. **Since 1.3.2 it works with a real 3"
+drive** too (Mike's 464 with its DDI-1, 2026-12-16: `(hwtest)` 7 yes):
+the motor gets time to spin up, a disc error or a write-protected disc
+is reported by Lisp, which goes on, and `(dir)` no longer breaks Lisp on
+Revaldinho's card in configuration 8; the text cursor, missing there
+since 1.0, is back. [`mach/fos/README.md`](mach/fos/README.md)
 has what it needs, how it is arranged, and what was tested where.
 
 **The firmware island** (`discs/cpclispfos.dsk`, since 0.99) is the
@@ -448,7 +453,7 @@ esxDOS, floats, a RAM disc -- lives in the DivMMC's own RAM, two of its
 8 KB pages, mapped in only while one of its routines runs
 (`mach/spectrum/`).
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the ZX Spectrum
     library ROMs 1 2 3 4
     1811 cells free
@@ -468,7 +473,7 @@ esxDOS, floats, a RAM disc -- lives in the DivMMC's own RAM, two of its
 interface) with **128 KB of RAM** and **esxDOS** on its SD card.
 
 **The files**: [`discs/spectrum/`](discs/spectrum/), or
-`cpc-lisp-1.3.1-spectrum.zip` with each
+`cpc-lisp-1.3.2-spectrum.zip` with each
 [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases)
 since 1.1 -- `LISP.TAP`, `HWTEST.LSP`, the Apfelmaennchen and the
 classics. Copy them to the SD
@@ -513,7 +518,7 @@ images and two of the MSX's own: the screen, the keys, graphics, sound,
 files through DOS, floats, a RAM disc -- and runs the images at &C000,
 where DOS keeps its own segment while Lisp runs (`mach/msx/`).
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the MSX
     library ROMs 1 2 3 4
     2899 cells free
@@ -537,7 +542,7 @@ is in the slot behind the keyboard:
 271 KB -- and **MSX-DOS 2 or Nextor**. The MSX SD Mapper & Megaram's
 switches: **ON** (its RAM) and **MP** (a mapper, not MegaRAM).
 
-**The files**: [`discs/msx/`](discs/msx/), or `cpc-lisp-1.3.1-msx.zip`
+**The files**: [`discs/msx/`](discs/msx/), or `cpc-lisp-1.3.2-msx.zip`
 with each [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases)
 since 1.2 -- `LISP.COM`, `LISP.IMG`
 (the images, 128 KB), `HWTEST.LSP`, the Apfelmaennchen and the classics.
@@ -581,7 +586,7 @@ The same Lisp -- the six images, the compiler included -- runs on an
 of its own**: no CP/M, no ROM -- the machine is Lisp's from the boot
 sector on (`mach/pcw/`).
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the Amstrad PCW
     library ROMs 1 2 3 4
     6499 cells free
@@ -599,7 +604,7 @@ start-of-day discs too) and CPC discs; [the steps](mach/pcw/README.md#real-3-dis
 
 **The disc**: [`discs/pcw/`](discs/pcw/), or with each
 [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases)
-since 1.3.1 (`cpc-lisp-1.3.1-pcw.dsk`, `-pcw-classics.dsk`; those of
+since 1.3.1 (`cpc-lisp-1.3.2-pcw.dsk`, `-pcw-classics.dsk`; those of
 1.2 to 1.3 did not read a real PCW's drive and were taken off) --
 `cpclisp-pcw.dsk`, the one that boots (`LISP.IMG`, `HWTEST.LSP`,
 `APFEL.LSP`), and `cpclisp-pcw-classics.dsk`, the examples. Or build them: `MACH=pcw
@@ -649,7 +654,7 @@ The same Lisp -- the six images, the compiler included -- runs on a
 **TI-84 Plus** graphing calculator, as **a Flash app**: CPCLISP, in the
 APPS menu (`mach/ti84/`).
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     Lisp for the TI-84 Plus
     library ROMs 1 2 3 4
     3059 cells free
@@ -659,7 +664,7 @@ have 48) and some 140 KB of free flash; a USB link cable. The Silver
 Edition should run it too, untried; not the TI-83 Plus or the CE.
 
 **Installing**: [`discs/ti84/`](discs/ti84/), or
-`cpc-lisp-1.3.1-ti84.zip` with each
+`cpc-lisp-1.3.2-ti84.zip` with each
 [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases)
 since 1.3: `cpclisp.8xk`, the app, and the example programs as AppVars
 (`.8xv`) -- or build them: `MACH=ti84 tools/build.sh` makes them in
@@ -718,7 +723,7 @@ the cassette port, floats through the Level II ROM, files through LDOS,
 a RAM disc in X-MEM/80's spare pages, speech through Talker/80, MIDI
 through MIDI/80 -- is in `mach/trs80/`.
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the TRS-80
     library ROMs 3 4 5 6
     2315 cells free
@@ -738,7 +743,7 @@ The Model III Talker/80 needs nothing.
 
 **The disc**: ready to boot with each
 [release](https://github.com/lambdamikel/cpc-lisp-machine-os/releases) --
-`cpc-lisp-1.3.1-trs80-model1` and `-model3`, as `.dsk` for emulators and
+`cpc-lisp-1.3.2-trs80-model1` and `-model3`, as `.dsk` for emulators and
 `.hfe` for a Gotek (the `.dsk` files are in [`discs/`](discs/) too).
 X-MEM/80 must be in its 16 KB mode (X-MEM/80, not SuperMem) for all of
 the RAM disc. Or build it: `MACH=trs80 tools/build.sh` (rasm and Python 3, as for the
@@ -771,7 +776,9 @@ for the Model I:
 **What is different**: the screen is 64 by 16 and the graphics 128 by
 48 blocks, in one colour; sound is one voice; BREAK is ESC; about 2800
 cells instead of 6400. The keys a TRS-80 has not got: **SHIFT
-down-arrow, then `-`** is `~`, then `/` is `\`, `8` `9` are `[` `]`...
+down-arrow, then `-`** is `~`, then `/` is `\`, `8` `9` are `[` `]`...;
+SHIFT up-arrow moves the copy cursor, a block over its character (since
+1.3.2: it was invisible before), and SHIFT down-arrow, then `C` copies.
 [`mach/trs80/README.md`](mach/trs80/README.md) has it all, and
 [`mach/trs80/hardware-test.txt`](mach/trs80/hardware-test.txt) what to
 try on a real one. It was made in trs80gp, and runs on a real Model I
@@ -786,7 +793,7 @@ The **TRS-80 Model 4** with 128 KB runs it natively, in its own mode,
 under LS-DOS 6.3.1 -- no X-MEM/80: the six images in its three 32 KB
 banks.
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the TRS-80 Model 4
     library ROMs 2 4 5 6
     1897 cells free

@@ -1,6 +1,6 @@
-# CPC Lisp 1.3.1 — working notes for Claude
+# CPC Lisp 1.3.2 — working notes for Claude
 
-*A Lisp machine for the Amstrad CPC.* Version 1.3.1 since 2026-12-16 (the PCW on a real drive), 1.3 from 2026-11-29 (the TI-84 Plus), 1.2.1 from 2026-11-25 (the PCW's AY without the beeper), 1.2 from 2026-11-23 (the MSX, the Amstrad PCW), 1.1 from 2026-11-21 (the ZX Spectrum, the demo menu fit for 40 columns), 1.0 from 2026-11-20 (FutureOS itself, cd everywhere, #S), 0.99 from 2026-11-18 (FutureOS, string space, the classics), 0.98 from 2026-11-15 (fixes from the real machines), 0.97 from 2026-11-13 (the Model 4), 0.96 from 2026-11-12 (evening), 0.95 from 2026-11-12, 0.9 from 2026-11-07 (the
+*A Lisp machine for the Amstrad CPC.* Version 1.3.2 since 2026-12-16 (FutureOS on a real drive, the cursors), 1.3.1 from 2026-12-16 (the PCW on a real drive), 1.3 from 2026-11-29 (the TI-84 Plus), 1.2.1 from 2026-11-25 (the PCW's AY without the beeper), 1.2 from 2026-11-23 (the MSX, the Amstrad PCW), 1.1 from 2026-11-21 (the ZX Spectrum, the demo menu fit for 40 columns), 1.0 from 2026-11-20 (FutureOS itself, cd everywhere, #S), 0.99 from 2026-11-18 (FutureOS, string space, the classics), 0.98 from 2026-11-15 (fixes from the real machines), 0.97 from 2026-11-13 (the Model 4), 0.96 from 2026-11-12 (evening), 0.95 from 2026-11-12, 0.9 from 2026-11-07 (the
 banner, the ROM headers' version bytes and the documents' titles say so).
 
 A Lisp machine for the Amstrad CPC: **six ROMs** -- an auto-boot core and
@@ -1923,6 +1923,11 @@ Everything is in `~/git/lambdaspeak4` (README: *The USB console*,
   the release copied them; mach/trs80/post-build.sh makes them now.
   The PCW boot discs of 1.2, 1.2.1 and 1.3 were taken off those
   releases (Mike: they do not read a real PCW's drive).
+  `v1.3.2` (2026-12-16: FutureOS itself on a real 3" drive, the
+  cursors -- Mike: "make a new release when ready") = every build 1320,
+  1.3.1's 32 files named 1.3.2; the same results as 1.3.1's. The drive
+  fixes passed on Mike's 464 with a build before 1320; the FutureOS
+  cursor and the TRS-80 copy cursor only in the emulators so far.
   `tools/card.py`'s `is_ours` takes headers 00 09, 01 00, 01 01, 01 02
   and 01 03.
   A new one: `tools/release-checks.sh` runs every check above in the

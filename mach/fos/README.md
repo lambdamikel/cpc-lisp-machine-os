@@ -9,7 +9,7 @@ TFM asked for exactly that; Mike chose this way on 2026-11-19. (The
 firmware island, [`mach/futureos`](../futureos/README.md), was the
 first way: it starts the CPC's own firmware beside FutureOS.)
 
-    CPC Lisp 1.3.1
+    CPC Lisp 1.3.2
     A Lisp machine for the Amstrad CPC on FutureOS
     library ROMs 1 2 3 4
     4713 cells free
@@ -181,7 +181,7 @@ Since then `LISP.64K` checks each image's checksum (the sum of its
 on the desktop: "CPC Lisp: LISP3.IMG came in damaged (its checksum).
 Try again."
 
-**A real 3" drive** (2026-12-16, Mike's 464 with its DDI-1; every
+**A real 3" drive** (2026-12-16, in 1.3.2; Mike's 464 with its DDI-1; every
 earlier test was on the card's drive, a Gotek or MAME, all ready at
 once). With 1.3.1 the files read, but hwtest's first write ended in
 FutureOS's own "Diskfehler St0:4.." box -- drawn for its 64-column
@@ -234,7 +234,7 @@ desktop and Lisp started from B, `(cd "a:")` then `(load "hwtest")`
 crashed with no ESC (the card saw Lisp running, not FutureOS) -- not
 tried again since.
 
-**The cursor** (2026-12-16, Mike's 464: "no cursor in FOS, which makes
+**The cursor** (2026-12-16, in 1.3.2; Mike's 464: "no cursor in FOS, which makes
 using the copy cursor almost impossible"): there was none from phase 3
 (2026-11-19) on. `draw_it` took the cursor's "inverted" flag in E, and
 `cell_addr`, added then for the hardware scroll, leaves the scroll
