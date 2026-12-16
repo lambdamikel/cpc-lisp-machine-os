@@ -20,13 +20,19 @@ asm_any mach/trs80/loader.asm "$OUT/loader.bin"
 python3 tools/trs80/cmd.py "$OUT/LISP.CMD" 0x7000 "$OUT/resident.bin@0x5200" "$OUT/loader.bin@0x7000"
 python3 tools/trs80/mkdisk.py "$OUT"
 # the classics discs, for the Model I, III and 4: the same programs on
-# LDOS and LS-DOS data discs (classics-m1/m3/m4.dsk), and their HFEs
+# LDOS and LS-DOS data discs (classics-m1/m3/m4.dsk); and the HFEs of
+# these and of the Lisp discs (lisp-a, lisp-m3: until 1.3.1 nothing made
+# those, and most releases from 0.99 on carried 0.98's)
 python3 tools/trs80/mkclassics.py "$OUT" >/dev/null
 HXC=${HXCFE:-$HOME/claude/midi80/toolchain/hxc/build/hxcfe}
 if [ -x "$HXC" ]; then
-    for m in m1 m3 m4; do
-        LD_LIBRARY_PATH=$(dirname "$HXC") "$HXC" -finput:"$OUT/classics-$m.dsk" \
-            -conv:HXC_HFE -foutput:"$OUT/classics-$m.hfe" >/dev/null 2>&1 \
-            || echo "build: hxcfe failed (classics-$m.hfe)" >&2
+    for d in classics-m1 classics-m3 classics-m4 lisp-a lisp-m3; do
+        rm -f "$OUT/$d.hfe"
+        LD_LIBRARY_PATH=$(dirname "$HXC") "$HXC" -finput:"$OUT/$d.dsk" \
+            -conv:HXC_HFE -foutput:"$OUT/$d.hfe" >/dev/null 2>&1 \
+            || echo "build: hxcfe failed ($d.hfe)" >&2
     done
+else
+    rm -f "$OUT"/lisp-a.hfe "$OUT"/lisp-m3.hfe
+    echo "build: no hxcfe -- no HFEs" >&2
 fi

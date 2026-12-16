@@ -9,8 +9,7 @@ a second's spin-up (fd_motor once waited not at all), and the motor kept
 on through a whole transfer -- 5 s after the last command, as AMSDOS
 keeps it, set again before every try (it was 2 s from a transfer's
 start, and a 30-track seek at the boot program's 32 ms a step outlasted
-them). The 1.3 release's disc has neither fault fixed: `discs/pcw/`'s
-has.* The same Lisp as on the CPC -- the six images are built
+them). 1.3.1's disc has both fixes, 1.3's and older neither.* The same Lisp as on the CPC -- the six images are built
 from the same sources, the compiler included -- on an **Amstrad PCW 8256
 or 8512** (the Schneider Joyce), booted from **a disc of its own**: no
 CP/M, no ROM; the machine is Lisp's from the boot sector on.
@@ -66,7 +65,7 @@ as the disc it describes (FlashFloppy), or a second 3" drive (a copy of a
 real disc).
 
 1. On the Gotek's stick: `pcwcopy.dsk` and the PCW images
-   (`cpc-lisp-1.3-pcw.dsk` and `-pcw-classics.dsk` from the release, or
+   (`cpc-lisp-1.3.1-pcw.dsk` and `-pcw-classics.dsk` from the release, or
    `discs/pcw/`). The Gotek is the CPC's drive B, the 3" drive A. On a
    464 with the LambdaSpeak 4 card, take the card out: its disc drive
    answers on the DDI-1's ports.

@@ -1,6 +1,6 @@
-# CPC Lisp 1.3 — working notes for Claude
+# CPC Lisp 1.3.1 — working notes for Claude
 
-*A Lisp machine for the Amstrad CPC.* Version 1.3 since 2026-11-29 (the TI-84 Plus), 1.2.1 from 2026-11-25 (the PCW's AY without the beeper), 1.2 from 2026-11-23 (the MSX, the Amstrad PCW), 1.1 from 2026-11-21 (the ZX Spectrum, the demo menu fit for 40 columns), 1.0 from 2026-11-20 (FutureOS itself, cd everywhere, #S), 0.99 from 2026-11-18 (FutureOS, string space, the classics), 0.98 from 2026-11-15 (fixes from the real machines), 0.97 from 2026-11-13 (the Model 4), 0.96 from 2026-11-12 (evening), 0.95 from 2026-11-12, 0.9 from 2026-11-07 (the
+*A Lisp machine for the Amstrad CPC.* Version 1.3.1 since 2026-12-16 (the PCW on a real drive), 1.3 from 2026-11-29 (the TI-84 Plus), 1.2.1 from 2026-11-25 (the PCW's AY without the beeper), 1.2 from 2026-11-23 (the MSX, the Amstrad PCW), 1.1 from 2026-11-21 (the ZX Spectrum, the demo menu fit for 40 columns), 1.0 from 2026-11-20 (FutureOS itself, cd everywhere, #S), 0.99 from 2026-11-18 (FutureOS, string space, the classics), 0.98 from 2026-11-15 (fixes from the real machines), 0.97 from 2026-11-13 (the Model 4), 0.96 from 2026-11-12 (evening), 0.95 from 2026-11-12, 0.9 from 2026-11-07 (the
 banner, the ROM headers' version bytes and the documents' titles say so).
 
 A Lisp machine for the Amstrad CPC: **six ROMs** -- an auto-boot core and
@@ -1865,6 +1865,17 @@ Everything is in `~/git/lambdaspeak4` (README: *The USB console*,
   Plus 43 and `(hwtest)` 9 yes (7 as a 48 KB calculator); on FutureOS on
   a 464 and a 6128, natively and as the firmware island, `(hwtest)` 7 yes;
   the Model I's `(hwtest)` 8 yes; Pocket Lisp 37.
+  `v1.3.1` (2026-12-16: the PCW's disc on a real 8256 -- Mike: "yes
+  release please") = every build 1310 (the PCW's is 31199 but for the
+  version, which passed on his 8256), 1.3's 32 files named 1.3.1 and
+  `pcwcopy.dsk`; the same results as 1.3's (the Spectrum's `disc`
+  expectation changed: in ZEsarUX `(dir)` lists the PC's folder in its
+  order, and tmpfs lists newest first since the OS upgrade of
+  2026-11-30). **The Model I/III HFEs of 0.99, 1.0 and 1.2-1.3 were
+  0.98's**: nothing rebuilt build/trs80/lisp-a.hfe and lisp-m3.hfe, and
+  the release copied them; mach/trs80/post-build.sh makes them now.
+  The PCW boot discs of 1.2, 1.2.1 and 1.3 were taken off those
+  releases (Mike: they do not read a real PCW's drive).
   `tools/card.py`'s `is_ours` takes headers 00 09, 01 00, 01 01, 01 02
   and 01 03.
   A new one: `tools/release-checks.sh` runs every check above in the

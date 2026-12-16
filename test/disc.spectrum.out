@@ -43,7 +43,7 @@ LISP> (load "nothere")
 Error: cannot open "nothere"
 LISP> (dir)
 
-WORK    .LSP   1K   TWO     .LSP   1K
+TWO     .LSP   1K   WORK    .LSP   1K
 
 NIL
 LISP> 
