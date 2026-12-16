@@ -47,6 +47,20 @@ from zrcp import Zrcp
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ZDIR = os.environ.get("ZESARUX_DIR",
                       os.path.expanduser("~/claude/spectrum/zesarux/ZEsarUX-13.0"))
+# ZEsarUX 13.0's binary wants libSDL-1.2, which the system lost in an
+# upgrade (2026-12-15): Ubuntu's libsdl1.2debian (sdl12-compat) unpacked
+# into a lib folder beside it, if the system has none
+ZLIB = os.path.join(os.path.dirname(ZDIR), "lib")
+
+
+def zenv():
+    env = dict(os.environ)
+    if os.path.isdir(ZLIB):
+        old = env.get("LD_LIBRARY_PATH")
+        env["LD_LIBRARY_PATH"] = ZLIB + (":" + old if old else "")
+    return env
+
+
 MP_A = 14                       # the machine pages' DivMMC pages (firmware.asm)
 BANKS = [("LISP.ROM", 0), ("LISPLIB.ROM", 1), ("LISPLIB2.ROM", 3),
          ("LISPLIB3.ROM", 4), ("LISPDEMO.ROM", 6), ("LISPVM.ROM", 7)]
@@ -121,7 +135,7 @@ class Spectrum:
             + ["--emulatorspeed", str(speed)]
             + (["--tape", tape] if tape else [])
             + os.environ.get("ZX_ARGS", "").split(),
-            stdout=self.out, stderr=subprocess.STDOUT, cwd=log)
+            stdout=self.out, stderr=subprocess.STDOUT, cwd=log, env=zenv())
         self.z = Zrcp(port=self.port, wait=15)
         self.lisp = syms(os.path.join(build, "lisp.sym"))
         self.page = syms(os.path.join(build, "lispm.sym"))

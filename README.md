@@ -32,8 +32,9 @@ Philips VG-8020 ([*On the MSX*](#on-the-msx), below, with photos; screenshots
 **And the Amstrad PCW.** A PCW 8256 or 8512 -- the Schneider Joyce --
 boots it from a disc of its own, no CP/M and no ROM: 90 by 32 characters
 on its green screen, graphics on its 720 by 256, our own disc routines on
-CP/M's file system, our own maths. So far in ZEsarUX and MiSTer's PCW core -- **not yet
-tested on a real PCW** ([*On the Amstrad PCW*](#on-the-amstrad-pcw),
+CP/M's file system, our own maths. In ZEsarUX, MiSTer's PCW core and
+**on a real PCW 8256** (2026-12-15: it boots and runs, `(hwtest)` 9 of 10
+-- writing to a real disc does not work yet) ([*On the Amstrad PCW*](#on-the-amstrad-pcw),
 below; screenshots [below](#screenshots)).
 
 **And a graphing calculator: the TI-84 Plus.** The same six images as a
@@ -99,8 +100,9 @@ at the end says what is in each.
 * **The Amstrad PCW** 8256 or 8512 boots it from its own disc -- a Gotek
   serves one well: the same six images in its 16 KB blocks; 90 by 32
   characters, graphics on its 720 by 256, CP/M's discs through our own
-  routines, a RAM disc in the blocks left -- in ZEsarUX and MiSTer's PCW
-  core so far, not yet on a real PCW ([*On the Amstrad PCW*](#on-the-amstrad-pcw), below).
+  routines, a RAM disc in the blocks left -- in ZEsarUX, MiSTer's PCW
+  core and on a real PCW 8256, where writing to the disc does not work
+  yet ([*On the Amstrad PCW*](#on-the-amstrad-pcw), below).
 * **The TI-84 Plus** graphing calculator, 48 or 128 KB, runs it as a
   Flash app: the same six images in its flash pages, seen at &C000 one at
   a time as the CPC's ROMs; 24 by 10 characters on 96 by 64 pixels,
@@ -627,9 +629,13 @@ the regression tests -- 43 of 43 -- and `(hwtest)` says 10 yes on both),
 **and in MiSTer's PCW core** (an FPGA PCW: the disc in `games/Amstrad
 PCW/`, drive A, Reset; for the AY switch *DKTronics I/F* on in its menu),
 where `(hwtest)` passes too.
-**It has not been tested on a real PCW yet**: the boot on a 3" drive,
-the disc routines' timing, the keyboard's layout (MAME's UK PCW) and the
-beeper are still to be seen on one. ZEsarUX runs its PCW's Z80 at 3.49
+**On a real PCW 8256** (2026-12-15, from a 3" disc PCWCOPY wrote): it
+boots, `(dir)`, `load` and lazy loading read the disc, `(hwtest)` says 9
+yes -- but **writing to the disc does not work yet** (check 3: `save`,
+then "cannot open"). Reading needed one fix first: the drive was not
+given time to spin up (the emulators' drives are ready at once), and
+`(dir)` found nothing. The 1.3 release's PCW disc has that fault; the
+repository's sources have the fix. ZEsarUX runs its PCW's Z80 at 3.49
 MHz, a real one at 4: the speeds measured there should be some 14%
 better on the machine.
 

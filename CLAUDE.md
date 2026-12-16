@@ -1160,6 +1160,21 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
     session) and the 464's DDI-1 (one drive: the "no disc in B" path).
     **It worked on the real machines** (2026-12-15, Mike: "it worked!
     great program"): his 464 with its DDI-1 and a Gotek, for his 8256.
+    **CPC Lisp on the real 8256** (the same evening, from a disc PCWCOPY
+    wrote): it boots, but `(dir)` gave nothing and `load` failed --
+    **fd_motor's spin-up wait was none**: `add a,150` to RS_FRAMES's low
+    byte, then a signed compare (150 > 127: done at once). The boot ROM
+    leaves the motor running, the loader never stops it, and the
+    emulators' drives are ready at once; Lisp stops it after 2 s, and the
+    real drive was not ready for the next command (three tries in
+    microseconds). Now `fd_wait` (unsigned ticks), a second's spin-up,
+    15 ms of head settling after a seek, half a second before a retry
+    after "not ready"; `(dir)` says "Drive A: the disc cannot be read".
+    Then `(hwtest)` 9 yes: **check 3, writing, says "cannot open"** --
+    open: what happens to a write on the real drive (reads all work).
+    ZEsarUX lost libSDL-1.2 in an OS upgrade the same day: Ubuntu's
+    libsdl1.2debian is unpacked in ~/claude/spectrum/zesarux/lib, which
+    zx.py and pcw.py put on LD_LIBRARY_PATH.
     Mike's CPC Gotek stick (/run/media/mike/7351-B6A6, not the 6128's
     D831-1ECE) has the images at its root (ours, LocoScript 1.00, 1.02,
     2.03 from his own PCW collection -- LocoScript is not free: never in

@@ -37,29 +37,43 @@ fd_su:      db 0
 fd_ncn:     db 0
 fd_sis:     db 8                ; SENSE INTERRUPT STATUS
 
-;; fd_motor: the motors on, and up to speed (half a second) if they were
-;; off; off 2 s after this. All but AF kept.
+;; fd_motor: the motors on, and up to speed (a second, as AMSDOS waits) if
+;; they were off; off 2 s after this. All but AF kept. The test and the
+;; setting go together, the interrupts off: the tick may stop the motors
+;; in between. (The wait was none at all until 2026-12-15: 150 ticks added
+;; to a byte and compared as signed -- the emulators' drives are ready at
+;; once, a real PCW's 3" drive is not: (dir) found nothing, load failed.)
 fd_motor:
+    di
     ld a,(RS_MOTOR)
-    or a
     push af
     ld a,100
     ld (RS_MOTOR),a
-    pop af
-    ret nz
-    ld a,SC_MOTON
+    ld a,SC_MOTON               ; (on again, whatever the tick did)
     out (P_SYS),a
+    ei
+    pop af
+    or a
+    ret nz                      ; they were running
+    ld a,150
+    call fd_wait
+    ld a,150
+    jp fd_wait
+
+;; fd_wait: A = 1/300 s (255 at most) -> waited, the interrupts on. All but
+;; AF kept.
+fd_wait:
     push bc
     push hl
-    ld hl,RS_FRAMES
-    ld a,(hl)
-    add a,150
     ld b,a
+    ld hl,RS_FRAMES
+    ld c,(hl)
     ei
 .w:
     ld a,(hl)
-    sub b
-    jp m,.w
+    sub c                       ; the ticks since, counted unsigned
+    cp b
+    jr c,.w
     pop hl
     pop bc
     ret
@@ -238,6 +252,10 @@ fd_xfer:
     ld a,(fd_r+1)
     and 2                       ; not writable: no use trying again
     jr nz,.fail
+    ld a,(fd_r)
+    and 8                       ; not ready: give the drive half a second
+    ld a,150
+    call nz,fd_wait
 .retry:
     ld a,(fd_try)
     dec a
@@ -301,6 +319,8 @@ fd_to:
     ld b,3
     call fd_go
     jr nc,.no
+    ld a,5                      ; the head settles (15 ms)
+    call fd_wait
     pop hl
     ld (hl),c
     scf

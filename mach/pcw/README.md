@@ -2,8 +2,11 @@
 
 *Runs in ZEsarUX (13.0, an emulated PCW 8256 and 8512): the regression
 tests, 43 of 43 (27 as the CPC prints them, 16 with the PCW's own
-expectations), and the hardware test, 10 yes on either machine. Not yet
-on a real PCW.* The same Lisp as on the CPC -- the six images are built
+expectations), and the hardware test, 10 yes on either machine. On a
+real PCW 8256 (2026-12-15, from a 3" disc PCWCOPY wrote): it boots and
+runs, `(hwtest)` 9 yes -- writing to the disc fails there still (check
+3); reading needed the motor's spin-up wait (fdc.asm's fd_motor, which
+waited not at all).* The same Lisp as on the CPC -- the six images are built
 from the same sources, the compiler included -- on an **Amstrad PCW 8256
 or 8512** (the Schneider Joyce), booted from **a disc of its own**: no
 CP/M, no ROM; the machine is Lisp's from the boot sector on.

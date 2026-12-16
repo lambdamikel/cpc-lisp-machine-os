@@ -1513,10 +1513,20 @@ b_file_cat:
     scf
     ret
 .fail:
+    call f_nl                   ; said, as AMSDOS says it
+    ld hl,fc_m_drv
+    call f_str
+    ld a,(f_drive)
+    add a,'A'
+    call f_out
+    ld hl,fc_m_bad
+    call f_str
+    call f_nl
     pop iy
     pop ix
     jp f_fail
 fc_m_drv:   db "Drive ",0
+fc_m_bad:   db ": the disc cannot be read",0
 fc_m_user:  db ": user  0",0
 fc_m_free:  db "K free",0
 
