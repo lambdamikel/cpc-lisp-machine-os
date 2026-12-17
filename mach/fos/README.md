@@ -245,7 +245,9 @@ from the old matrix's row 2 while it compared rows 0 and 1: a cursor
 key pressed in the same 1/50 s as SHIFT came as a plain one (MAME's
 harness presses both at once: SHIFT+up recalled the history). In MAME
 now as the ROM version's, screen for screen: the cursor, the copy
-cursor, COPY; test/copywrap's transcript the same.
+cursor, COPY; test/copywrap's transcript the same. **Passed on Mike's
+464** (2026-12-16, 1.3.2 from the Gotek as drive B, the DDI-1 as A:
+"everything checks out").
 
 ## Files
 

@@ -87,7 +87,9 @@ With **a real 3" drive** as A (2026-12-16, Mike's 464 with its DDI-1,
 the card's drive as E, a build before 1320 with the same disc code):
 `(dir)` first, then `(load "hwtest")`, `(hwtest)` 7 yes, `(dir)`. The
 cursor's fix came after it: checked in MAME (the cursor, the copy
-cursor and COPY screen for screen as the ROM version's).
+cursor and COPY screen for screen as the ROM version's), then on the
+same 464 with build 1320 itself from the Gotek as B (Mike: "everything
+checks out").
 
 Every disc here also carries **APFEL.LSP**, the
 Apfelmaennchen (`examples/apfel.lsp`): `(load "apfel")`, `(apfel)`.

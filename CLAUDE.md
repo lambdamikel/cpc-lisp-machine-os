@@ -953,6 +953,7 @@ What is built (`src/`, read `src/lisp.asm`'s header first):
   was copied in: SHIFT pressed with a cursor key in one scan was lost.
   Seen by screenshots against the ROM version's (`run.sh -s`, the same
   keys: `!press 21+0`, COPY 9) and a read tap on r_glyph logging B.
+  Both fixes passed on Mike's 464 with 1.3.2.
 * **`cd` and `(dir "b:")` on every disc port** (2026-11-19, Mike: "did
   you update all ports consistently?"): `(cd "b:")` -> T/NIL, `(cd)` ->
   "A:" (TRS-80: NIL until one is chosen: LDOS searches every drive),
@@ -1926,8 +1927,9 @@ Everything is in `~/git/lambdaspeak4` (README: *The USB console*,
   `v1.3.2` (2026-12-16: FutureOS itself on a real 3" drive, the
   cursors -- Mike: "make a new release when ready") = every build 1320,
   1.3.1's 32 files named 1.3.2; the same results as 1.3.1's. The drive
-  fixes passed on Mike's 464 with a build before 1320; the FutureOS
-  cursor and the TRS-80 copy cursor only in the emulators so far.
+  fixes passed on Mike's 464 with a build before 1320, the FutureOS
+  cursor with 1320 itself (from the Gotek as B: "everything checks
+  out"); the TRS-80 copy cursor only in trs80gp so far.
   `tools/card.py`'s `is_ours` takes headers 00 09, 01 00, 01 01, 01 02
   and 01 03.
   A new one: `tools/release-checks.sh` runs every check above in the
